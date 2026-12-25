@@ -52,14 +52,20 @@ b, strong { font-weight: 600; }
 .cjk { font-family: var(--display); font-weight: 900; }
 
 /* ── the world canvas ── */
-#world {
-  position: fixed; inset: 0;
-  width: 100%; height: 100%;
-  display: block; z-index: 0;
+.world-wrap {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
   pointer-events: none;
   transition: filter .6s ease, opacity .6s ease;
 }
-html.read-mode #world { filter: blur(5px) brightness(.4) saturate(.7); }
+#world {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  pointer-events: none;
+}
+html.no-motion .world-wrap,
+html.no-webgl .world-wrap { display: none; }
+html.read-mode .world-wrap { filter: blur(5px) brightness(.4) saturate(.7); }
 .hero, main, .chipbar, .foot { position: relative; z-index: 2; }
 html.no-motion #world,
 html.no-webgl #world { display: none; }
@@ -763,4 +769,51 @@ html.no-motion .hero__rain { display: none; }
   .hero__facts li { font-size: .82rem; }
   .stat b { font-size: 1.4rem; }
   .daycard { flex-basis: 168px; }
+}
+
+/* ═══════════════ ENGINE LAB (Babylon / PlayCanvas / Spline builds) ═══════════════ */
+.lab {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem;
+  padding: .5rem var(--pad);
+  background: rgba(5, 11, 9, .9);
+  border-bottom: 1px solid var(--rule);
+  font-size: .8rem;
+}
+.lab__tag { font-family: var(--display); color: var(--sulfur); font-weight: 600; margin-right: .3rem; }
+.lab a { color: var(--ink-soft); text-decoration: none; padding: .22rem .6rem; border-radius: 999px; border: 1px solid transparent; }
+.lab a:hover { color: var(--ink); border-color: var(--rule-strong); }
+.lab__now { margin-left: auto; color: var(--ink); background: rgba(227, 188, 75, .16); border: 1px solid rgba(227, 188, 75, .5); padding: .2rem .65rem; border-radius: 999px; }
+
+.lab-about .sec-note a { color: var(--sulfur); }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 1rem; }
+.lab-card { background: var(--panel-soft); border: 1px solid var(--rule); border-radius: var(--r); padding: 1.1rem 1.2rem; min-width: 0; }
+.lab-card h3 { font-family: var(--display); font-weight: 600; font-size: 1.12rem; margin-bottom: .5rem; color: var(--ink); }
+.lab-card code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82em; background: rgba(255, 255, 255, .07); padding: .05em .35em; border-radius: 4px; color: var(--sulfur); }
+.lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .9rem 0 0; }
+.lab-badge { font-size: .8rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.lab-badge.is-ok { border-color: rgba(143, 201, 170, .6); color: var(--leaf); }
+.lab-badge.is-warn { border-color: rgba(255, 160, 126, .6); color: var(--lantern-ink); }
+
+.pc-hud {
+  position: fixed; left: .8rem; bottom: .8rem; z-index: 46;
+  padding: .4rem .7rem; border-radius: 10px;
+  background: rgba(5, 11, 9, .86); border: 1px solid var(--rule-strong);
+  color: var(--ink-soft); font-size: .74rem; line-height: 1.35;
+  font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none;
+}
+.pc-hud b { color: var(--sulfur); }
+
+.spline-form { display: grid; gap: .45rem; margin-top: .9rem; }
+.spline-form label { font-size: .82rem; color: var(--ink-soft); }
+.spline-form input {
+  width: 100%; padding: .5rem .65rem; font: inherit; font-size: .88rem;
+  background: rgba(255, 255, 255, .07); color: var(--ink);
+  border: 1px solid var(--rule-strong); border-radius: 8px;
+}
+.spline-form .btn { justify-self: start; padding: .5rem .9rem; font-size: .85rem; cursor: pointer; border: 0; }
+.spline-form .btn--ghost { border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); }
+
+@media (max-width: 860px) {
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .pc-hud { display: none; }
 }

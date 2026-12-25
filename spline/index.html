@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台北 · Taipei 2027 · Spline build</title>
+<meta name="description" content="Spline runtime build of the Taipei 2027 trip plan: a designer-authored .splinecode scene with events and a swap-in scene URL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307100E'/%3E%3Ccircle cx='32' cy='28' r='11' fill='%23C6472B'/%3E%3Ccircle cx='32' cy='28' r='5' fill='%23E3BC4B'/%3E%3Crect x='28' y='40' width='8' height='12' rx='2' fill='%23E3BC4B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<script>
+  /* Motion is ON by default; only an explicit "off" (saved by the toggle) turns it off. */
+  (function () {
+    try {
+      if (localStorage.getItem("taipei2027.motion") === "off") document.documentElement.classList.add("no-motion");
+      if (localStorage.getItem("taipei2027.focus") === "on") document.documentElement.classList.add("read-mode");
+    } catch (e) {}
+  })();
+</script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}#world,.loader{display:none!important}.hero__rain{display:block}</style></noscript>
+</head>
+<body>
+
+<a class="skip" href="#plan">Skip to the nine days</a>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+<!-- ───────────── LOADER ───────────── -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader__inner">
+    <p class="loader__city" lang="zh-Hant">台北</p>
+    <p class="loader__sub">building the night city</p>
+    <div class="loader__track"><span id="loaderFill"></span></div>
+    <p class="loader__meta"><b id="loaderPct">0</b>% · <span id="loaderNote">mapping Taipei…</span></p>
+  </div>
+</div>
+<script>
+window.Loader = (function () {
+  var el = document.getElementById("loader");
+  var fill = document.getElementById("loaderFill");
+  var pct = document.getElementById("loaderPct");
+  var note = document.getElementById("loaderNote");
+  var p = 0, finished = false;
+  var notes = ["mapping Taipei…", "lighting the lanterns…", "gathering the rain…", "stacking 101…", "pouring the tea…"];
+  function set(v, text) {
+    if (finished) return;
+    p = Math.max(p, Math.min(100, v));
+    if (fill) fill.style.width = p + "%";
+    if (pct) pct.textContent = Math.round(p);
+    if (note) {
+      if (text) note.textContent = text;
+      else if (text !== "") note.textContent = notes[Math.min(notes.length - 1, Math.floor(p / 21))];
+    }
+  }
+  function done() {
+    if (finished) return;
+    finished = true;
+    p = 100;
+    if (fill) fill.style.width = "100%";
+    if (pct) pct.textContent = "100";
+    if (note) note.textContent = "ready";
+    if (el) el.classList.add("is-done");
+    document.documentElement.classList.add("is-loaded");
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 900);
+  }
+  var trickle = setInterval(function () {
+    if (finished) { clearInterval(trickle); return; }
+    if (p < 82) set(p + Math.random() * 3.2);
+  }, 200);
+  set(6, "mapping Taipei…");
+  setTimeout(function () { if (!finished) done(); }, 9000);
+  return { set: set, done: done, get: function () { return p; } };
+})();
+</script>
+
+<!-- the three.js world lives here, behind everything -->
+<div class="world-wrap" aria-hidden="true"><canvas id="world"></canvas></div>
+
+<nav class="lab" aria-label="Engine lab">
+  <span class="lab__tag">Engine lab</span>
+  <a href="../">three.js</a>
+  <a href="../babylon/">Babylon.js</a>
+  <a href="../playcanvas/">PlayCanvas</a>
+  <a href="../spline/">Spline</a>
+  <span class="lab__now">Spline</span>
+</nav>
+
+
+<!-- ───────────── HERO ───────────── -->
+<header class="hero" id="top" data-chapter="hero">
+  <div class="hero__rain" aria-hidden="true"></div>
+  <div class="hero__copy">
+    <p class="hero__kicker">A trip for two · from Malaysia 🇲🇾</p>
+    <h1 class="hero__city" lang="zh-Hant">台北</h1>
+    <p class="hero__dates"><span>27.03</span><i>→</i><span>04.04</span><b>2027</b></p>
+    <ul class="hero__facts">
+      <li><b>9</b> days</li>
+      <li><b>8</b> nights</li>
+      <li><b>RM 8.6k–21.4k</b> for two</li>
+    </ul>
+    <p class="hero__count" id="countdown" aria-live="polite">Counting the days…</p>
+    <p class="hero__cta">
+      <a class="btn btn--gold" href="#plan">See the 9 days</a>
+      <a class="btn btn--ghost" href="#money">The RM breakdown</a>
+    </p>
+    <p class="hero__hint">Scroll to fly through Taipei · drag to look around · click a glowing day marker to jump</p>
+  </div>
+  <a class="hero__scroll" href="#glance" aria-label="Scroll to overview">↓</a>
+</header>
+
+<!-- ───────────── STICKY CHIP NAV ───────────── -->
+<nav class="chipbar" id="chipbar" aria-label="Sections">
+  <a href="#glance"><i data-ic="spark"></i>Overview</a>
+  <a href="#plan"><i data-ic="cal"></i>9 days</a>
+  <a href="#eat"><i data-ic="bowl"></i>Eat</a>
+  <a href="#malaysia"><i data-ic="flag"></i>Malaysia</a>
+  <a href="#stay"><i data-ic="bed"></i>Sleep</a>
+  <a href="#move"><i data-ic="train"></i>Move</a>
+  <a href="#money"><i data-ic="coin"></i>RM</a>
+  <a href="#know"><i data-ic="info"></i>Know</a>
+  <a href="#book"><i data-ic="check"></i>Book</a>
+  <a href="#sources"><i data-ic="link"></i>Sources</a>
+  <span class="chipbar__chapter" id="chapterLabel" aria-live="polite"></span>
+  <button class="motion-btn motion-btn--focus" id="readToggle" type="button" aria-pressed="false" title="Dim the world for easier reading">◐ Focus</button>
+  <button class="motion-btn" id="motionToggle" type="button" aria-pressed="true">✦ Motion on</button>
+</nav>
+
+<main>
+
+<section class="sec sec--dark lab-about" id="engine" data-chapter="overview">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">析</span>Spline build</h2>
+    <p class="sec-note">Same trip, same content — a Spline scene played by the Spline runtime. Back to the <a href="../">three.js build</a>.</p>
+  </header>
+  <div class="lab-grid">
+    <div class="lab-card">
+      <h3>Why Spline shines here</h3>
+      <ul class="ticks">
+        <li><b>Design-tool first:</b> scenes are built visually in the Spline editor — lights, materials, post effects, timelines and states — not in code.</li>
+        <li><b>Tiny runtime:</b> <code>@splinetool/runtime</code> is ~120 KB of JS; it plays a <code>.splinecode</code> scene.</li>
+        <li><b>Events built in:</b> hover / click / scroll interactions authored in the editor can be triggered with <code>app.emitEvent()</code> and observed with <code>app.addEventListener()</code>.</li>
+        <li><b>Runtime control:</b> <code>findObjectByName()</code> + <code>setRotation()</code> animate objects; background colour switches per chapter.</li>
+        <li><b>Swap the whole world with a URL:</b> paste any published Spline scene below — no rebuild.</li>
+      </ul>
+      <form class="spline-form" id="splineForm">
+        <label for="splineUrl">Spline scene URL</label>
+        <input id="splineUrl" type="url" inputmode="url" placeholder="https://prod.spline.design/…/scene.splinecode" autocomplete="off">
+        <button class="btn btn--gold" id="splineLoad" type="button">Load scene</button>
+        <button class="btn btn--ghost" id="splinePulse" type="button">Emit mouseDown</button>
+      </form>
+      <p class="lab-actions"><span class="lab-badge" id="engineBadge">Spline · loading…</span></p>
+    </div>
+    <div class="lab-card">
+      <h3>Trade-offs &amp; honest note</h3>
+      <ul class="ticks">
+        <li><b>The scene must come from the Spline editor.</b> This page plays Spline's public starter scene; there is no code-only way to author a <code>.splinecode</code> scene.</li>
+        <li>Programmatic control is limited to what the runtime exposes (no custom shaders or scene graph edits).</li>
+        <li>You depend on Spline's hosting for the scene file (or export it to your own bucket).</li>
+      </ul>
+      <p class="fine">Paste your own scene URL above — it is remembered in this browser only. Compare: <a href="../">three.js</a> · <a href="../babylon/">Babylon.js</a> · <a href="../playcanvas/">PlayCanvas</a></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ───────────── OVERVIEW ───────────── -->
+<section id="glance" class="sec" data-chapter="overview">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">一眼</span>At a glance</h2>
+    <p class="sec-note">Three dates shape everything: you land <b>Sat 27 Mar, 14:10</b>, your anniversary is <b>Fri 2 Apr</b>, and you fly home <b>Sun 4 Apr, 15:10</b>. Small numbers in links jump to the full list of sources at the bottom of the page.</p>
+  </header>
+
+  <ul class="stats">
+    <li class="stat reveal" style="--i:0"><b data-count="9">9</b><span>days in Taipei</span></li>
+    <li class="stat reveal" style="--i:1"><b><span data-count="16">16</span>–<span data-count="26">26</span>°C</b><span>spring rains, pack a shell <a class="cite" href="#s16">16</a></span></li>
+    <li class="stat reveal" style="--i:2"><b data-count="47">47</b><span>Michelin-starred places citywide <a class="cite" href="#s12">12</a></span></li>
+    <li class="stat reveal" style="--i:3"><b>3–6 Apr</b><span>public holiday — book ahead <a class="cite" href="#s20">20</a></span></li>
+  </ul>
+
+  <div class="route">
+    <svg class="route__line" viewBox="0 0 900 80" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M32 44 H868" />
+    </svg>
+    <ol class="route__days">
+      <li class="reveal" style="--i:0"><a href="#d1"><span class="dot"></span><b>27</b><em>Sat</em></a></li>
+      <li class="reveal" style="--i:1"><a href="#d2"><span class="dot"></span><b>28</b><em>Sun</em></a></li>
+      <li class="reveal" style="--i:2"><a href="#d3"><span class="dot"></span><b>29</b><em>Mon</em></a></li>
+      <li class="reveal" style="--i:3"><a href="#d4"><span class="dot"></span><b>30</b><em>Tue</em></a></li>
+      <li class="reveal" style="--i:4"><a href="#d5"><span class="dot"></span><b>31</b><em>Wed</em></a></li>
+      <li class="reveal" style="--i:5"><a href="#d6"><span class="dot"></span><b>01</b><em>Thu</em></a></li>
+      <li class="reveal" style="--i:6"><a href="#d7" class="route__anniv"><span class="dot"></span><b>02</b><em>Anniv</em></a></li>
+      <li class="reveal" style="--i:7"><a href="#d8"><span class="dot"></span><b>03</b><em>Sat</em></a></li>
+      <li class="reveal" style="--i:8"><a href="#d9"><span class="dot"></span><b>04</b><em>Fly home</em></a></li>
+    </ol>
+  </div>
+
+  <div class="cards cards--3">
+    <article class="card card--anniv reveal" style="--i:0">
+      <p class="card__tag">💛 2 April</p>
+      <h3>Anniversary on the Friday</h3>
+      <p>Hot spring by day, Michelin by night. Book about 30 days ahead — <b>early March 2027</b>. <a class="cite" href="#s12">12</a></p>
+    </article>
+    <article class="card reveal" style="--i:1">
+      <p class="card__tag">🚄 Monday</p>
+      <h3>Palace Museum &amp; gondola close Mondays</h3>
+      <p>So Monday becomes the north-east coast day: Yehliu → Shifen → Jiufen. Fewer crowds too. <a class="cite" href="#s4">4</a><a class="cite" href="#s6">6</a><a class="cite" href="#s9">9</a></p>
+    </article>
+    <article class="card reveal" style="--i:2">
+      <p class="card__tag">🌼 Seasonal</p>
+      <h3>Calla lilies in bloom</h3>
+      <p>Zhuzihu, Yangmingshan — the festival runs mid-March to late April, peak in your window. <a class="cite" href="#s7">7</a><a class="cite" href="#s8">8</a></p>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────── THE 9 DAYS ───────────── -->
+<section id="plan" class="sec sec--alt" data-chapter="overview">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">走</span>The nine days</h2>
+    <p class="sec-note">Tap a card to jump to that day. Every price and opening time carries a source number; each day ends with its own source list. Tap <b>More details</b> only if you want it.</p>
+  </header>
+
+  <div class="strip-wrap">
+    <button class="strip-btn" id="stripPrev" aria-label="Previous days" type="button">←</button>
+    <div class="strip" id="strip">
+      <a class="daycard" href="#d1"><span class="daycard__img"><img src="../img/ningxia.jpg" width="1100" height="734" alt="Ningxia Night Market at night" loading="lazy" decoding="async"></span><span class="daycard__no">Day 1 · Sat 27</span><span class="daycard__title">Land &amp; eat</span></a>
+      <a class="daycard" href="#d2"><span class="daycard__img"><img src="../img/longshan.jpg" width="1100" height="733" alt="Longshan Temple" loading="lazy" decoding="async"></span><span class="daycard__no">Day 2 · Sun 28</span><span class="daycard__title">Temples &amp; old streets</span></a>
+      <a class="daycard" href="#d3"><span class="daycard__img"><img src="../img/jiufen.jpg" width="1100" height="733" alt="A-Mei Tea House in Jiufen" loading="lazy" decoding="async"></span><span class="daycard__no">Day 3 · Mon 29</span><span class="daycard__title">Coast day trip</span></a>
+      <a class="daycard" href="#d4"><span class="daycard__img"><img src="../img/zhuzihu.jpg" width="1100" height="825" alt="Calla lily fields in Zhuzihu" loading="lazy" decoding="async"></span><span class="daycard__no">Day 4 · Tue 30</span><span class="daycard__title">Treasures &amp; lilies</span></a>
+      <a class="daycard" href="#d5"><span class="daycard__img"><img src="../img/skyline.jpg" width="1100" height="733" alt="Taipei skyline at dusk" loading="lazy" decoding="async"></span><span class="daycard__no">Day 5 · Wed 31</span><span class="daycard__title">Tea, sunset, Raohe</span></a>
+      <a class="daycard" href="#d6"><span class="daycard__img"><img src="../img/xlb.jpg" width="1100" height="825" alt="Xiaolongbao soup dumplings" loading="lazy" decoding="async"></span><span class="daycard__no">Day 6 · Thu 1</span><span class="daycard__title">101 &amp; dumplings</span></a>
+      <a class="daycard daycard--anniv" href="#d7"><span class="daycard__img"><img src="../img/hotspring.jpg" width="1100" height="733" alt="Beitou hot spring museum" loading="lazy" decoding="async"></span><span class="daycard__no">Day 7 · Fri 2</span><span class="daycard__title">💛 Anniversary</span></a>
+      <a class="daycard" href="#d8"><span class="daycard__img"><img src="../img/tamsui.jpg" width="1100" height="618" alt="Tamsui Old Street" loading="lazy" decoding="async"></span><span class="daycard__no">Day 8 · Sat 3</span><span class="daycard__title">River &amp; seafood</span></a>
+      <a class="daycard" href="#d9"><span class="daycard__img"><img src="../img/taipeimain.jpg" width="1100" height="735" alt="Taipei Main Station" loading="lazy" decoding="async"></span><span class="daycard__no">Day 9 · Sun 4</span><span class="daycard__title">Fly home</span></a>
+    </div>
+    <button class="strip-btn" id="stripNext" aria-label="More days" type="button">→</button>
+  </div>
+
+  <div class="days">
+
+    <!-- DAY 1 -->
+    <article class="day reveal" id="d1" data-chapter="day" data-day="1">
+      <figure class="day__media">
+        <img src="../img/ningxia.jpg" width="1100" height="734" alt="Ningxia Night Market, Taipei" loading="lazy" decoding="async">
+        <figcaption>Ningxia Night Market — night one</figcaption>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Sat 27 March · Day 1</p>
+        <h3>Land &amp; eat</h3>
+        <ul class="chips"><li>✈️ land 14:10</li><li>🚄 35 min to town</li><li>🌙 Night market</li></ul>
+        <ol class="timeline">
+          <li><time>14:10</time><p><b>Land at Taoyuan (TPE)</b><span>Terminal 1 = MRT A12, Terminal 2 = A13. Allow ~1 hour for bags.</span></p></li>
+          <li><time>15:15</time><p><b>EasyCard + Airport MRT Express</b><span>NT$160 ≈ RM20 · 35–39 min · every 15 min <a class="cite" href="#s10">10</a></span></p></li>
+          <li><time>16:35</time><p><b>Check in at Zhongshan</b><span>One stop from Taipei Main. Shower, don't nap.</span></p></li>
+          <li><time>18:30</time><p><b>Ningxia Night Market</b><span>MRT Shuanglian, 8 min walk · 17:00–24:00 <a class="cite" href="#s11">11</a> · RM25–38 pp <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>20:30</time><p><b>Home early</b><span>Tomorrow is a full day.</span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Express departs Terminal 1 at :13/:28/:43/:58 and Terminal 2 at :10/:25/:40/:55 <a class="cite" href="#s10">10</a>. EasyCard costs NT$100 (≈ RM13) at the MRT booth in arrivals — or just tap a contactless card or phone <a class="cite" href="#s15">15</a><a class="cite" href="#s33">33</a>.</p>
+            <p>At Ningxia: Liu Yu Zi taro balls, Rong's pork liver soup, Fang Chia chicken rice, Yuan Huan Pien oyster omelette <a class="cite" href="#s11">11</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 1: <a href="#s10">10</a> <a href="#s11">11</a> <a href="#s15">15</a> <a href="#s33">33</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 2 -->
+    <article class="day day--flip reveal" id="d2" data-chapter="day" data-day="2">
+      <figure class="day__media">
+        <img src="../img/longshan.jpg" width="1100" height="733" alt="Bangka Longshan Temple" loading="lazy" decoding="async">
+        <figcaption>Longshan Temple, Wanhua</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/cks.jpg" width="1100" height="733" alt="Chiang Kai-shek Memorial Hall" loading="lazy" decoding="async">
+          <img src="../img/dihua.jpg" width="1100" height="785" alt="Dihua Street shophouses" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Sun 28 March · Day 2</p>
+        <h3>Temples &amp; old streets</h3>
+        <ul class="chips"><li>🛕 temples free</li><li>🚶 flat walking</li><li>🌅 sunset 18:05</li></ul>
+        <ol class="timeline">
+          <li><time>08:30</time><p><b>Soy-milk breakfast</b><span>RM25 for two · every block has a diner <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>09:30</time><p><b>Longshan Temple</b><span>Free · morning worshippers <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>11:30</time><p><b>Lunch: Nanjichang market</b><span>15 min from Xiaonanmen · 2 Bib Gourmand stalls <a class="cite" href="#s11">11</a><a class="cite" href="#s13">13</a></span></p></li>
+          <li><time>13:00</time><p><b>Chiang Kai-shek Memorial Hall</b><span>Free · 09:00–18:00 <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>14:45</time><p><b>Dihua Street + Xiahai City God Temple</b><span>Tea, dried goods, old shophouses <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>17:30</time><p><b>Dadaocheng Wharf sunset</b><span>Dadaocheng waterfront, free <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>18:45</time><p><b>Dinner: Yansan Night Market or Ching Jiao</b><span>Yansan: 2026 Bib stall <a class="cite" href="#s11">11</a> · Ching Jiao: Bib Gourmand chicken soup, book <a class="cite" href="#s13">13</a></span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Rainy-day swap: 228 Memorial Museum and the National Taiwan Museum, both beside the Memorial Hall <a class="cite" href="#s15">15</a>. Nanjichang's pork liver soup is at stall #22 <a class="cite" href="#s11">11</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 2: <a href="#s11">11</a> <a href="#s13">13</a> <a href="#s15">15</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 3 -->
+    <article class="day reveal" id="d3" data-chapter="day" data-day="3">
+      <figure class="day__media">
+        <img src="../img/jiufen.jpg" width="1100" height="733" alt="A-Mei Tea House in Jiufen at dusk" loading="lazy" decoding="async">
+        <figcaption>Jiufen — lanterns come on at dusk</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/yehliu.jpg" width="1100" height="733" alt="Yehliu Geopark rock formations" loading="lazy" decoding="async">
+          <img src="../img/shifen.jpg" width="1100" height="733" alt="Train passing through Shifen Old Street" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Mon 29 March · Day 3</p>
+        <h3>Coast day trip</h3>
+        <ul class="chips"><li>🚌 DIY ~RM135 for two</li><li>⏱ 12 hours</li><li>🧥 rain jacket</li></ul>
+        <ol class="timeline">
+          <li><time>07:30</time><p><b>Bus 1815 → Yehliu</b><span>NT$99 ≈ RM13 each · Taipei Main East Gate 3 <a class="cite" href="#s9">9</a></span></p></li>
+          <li><time>09:00</time><p><b>Yehliu Geopark</b><span>NT$120 ≈ RM15 · opens 08:00 <a class="cite" href="#s9">9</a></span></p></li>
+          <li><time>11:00</time><p><b>Yehliu → Keelung → Ruifang</b><span>Bus 790/862 + train · the one awkward leg (~1 h) <a class="cite" href="#s9">9</a></span></p></li>
+          <li><time>12:30</time><p><b>Pingxi Line → Shifen</b><span>Day pass NT$80 ≈ RM10 · sky lantern in the old street <a class="cite" href="#s9">9</a></span></p></li>
+          <li><time>15:45</time><p><b>Bus 856 → Jiufen</b><span>NT$15 ≈ RM2 · up the hill <a class="cite" href="#s9">9</a></span></p></li>
+          <li><time>16:45</time><p><b>Jiufen Old Street</b><span>A-Mei Tea House, taro balls · lanterns at dusk <a class="cite" href="#s9">9</a></span></p></li>
+          <li><time>19:30</time><p><b>Bus 1062 → Taipei</b><span>NT$94 ≈ RM12 · to MRT Zhongxiao Fuxing, ~1h15 <a class="cite" href="#s9">9</a></span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Why Monday: the Palace Museum and the Maokong gondola are closed <a class="cite" href="#s4">4</a><a class="cite" href="#s6">6</a>, and Jiufen is far nicer without the weekend crush. If it's pouring, a private car for the day keeps the same route door to door. Trains and buses take EasyCard <a class="cite" href="#s9">9</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 3: <a href="#s4">4</a> <a href="#s6">6</a> <a href="#s9">9</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 4 -->
+    <article class="day day--flip reveal" id="d4" data-chapter="day" data-day="4">
+      <figure class="day__media">
+        <img src="../img/zhuzihu.jpg" width="1100" height="825" alt="Calla lily fields in Zhuzihu, Yangmingshan" loading="lazy" decoding="async">
+        <figcaption>Zhuzihu calla lilies — mid-March to late April</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/npm.jpg" width="1100" height="731" alt="National Palace Museum" loading="lazy" decoding="async">
+          <img src="../img/shilin.jpg" width="1100" height="1467" alt="Shilin Night Market alley" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Tue 30 March · Day 4</p>
+        <h3>Treasures &amp; lilies</h3>
+        <ul class="chips"><li>🏛 NT$350 ≈ RM44</li><li>🌼 flowers peak</li><li>🍢 Shilin night</li></ul>
+        <ol class="timeline">
+          <li><time>08:15</time><p><b>Red Line → Shilin → bus to the museum</b><span>Bus 255 / 304 / R30 or a short taxi <a class="cite" href="#s3">3</a></span></p></li>
+          <li><time>09:15</time><p><b>National Palace Museum</b><span>NT$350 ≈ RM44 <a class="cite" href="#s3">3</a> · Tue–Sun 09:00–17:00, closed Mon <a class="cite" href="#s4">4</a></span></p></li>
+          <li><time>13:30</time><p><b>Bus up to Zhuzihu, Yangmingshan</b><span>S15 / 小8 / S9 from Shilin or Jiantan <a class="cite" href="#s7">7</a></span></p></li>
+          <li><time>14:30</time><p><b>Calla lily fields</b><span>Festival mid-March–late April <a class="cite" href="#s7">7</a><a class="cite" href="#s8">8</a> · pick a bunch ~RM13–19</span></p></li>
+          <li><time>18:00</time><p><b>Shilin Night Market</b><span>MRT Jiantan exit 1 · 16:00–24:00 <a class="cite" href="#s11">11</a> · Chung Chia Sheng Jian Bao = Bib Gourmand <a class="cite" href="#s11">11</a><a class="cite" href="#s13">13</a></span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Rain swap: Beitou instead — the free green sulphur pool at Thermal Valley, the Hot Spring Museum, then Shilin's air-conditioned basement food court (~600 seats) <a class="cite" href="#s11">11</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 4: <a href="#s3">3</a> <a href="#s4">4</a> <a href="#s7">7</a> <a href="#s8">8</a> <a href="#s11">11</a> <a href="#s13">13</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 5 -->
+    <article class="day reveal" id="d5" data-chapter="day" data-day="5">
+      <figure class="day__media">
+        <img src="../img/skyline.jpg" width="1100" height="733" alt="Taipei skyline at sunset" loading="lazy" decoding="async">
+        <figcaption>Elephant Mountain sunset — the Taipei 101 shot</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/maokong.jpg" width="1100" height="734" alt="Maokong Gondola" loading="lazy" decoding="async">
+          <img src="../img/raohe.jpg" width="1100" height="825" alt="Raohe Street Night Market entrance" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Wed 31 March · Day 5</p>
+        <h3>Tea, sunset, Raohe</h3>
+        <ul class="chips"><li>🚡 gondola RM23</li><li>🌇 sunset 18:10</li><li>🏮 best night market</li></ul>
+        <ol class="timeline">
+          <li><time>09:00</time><p><b>Maokong Gondola</b><span>NT$180 ≈ RM23 one way <a class="cite" href="#s5">5</a> · weekdays 09:00–21:00, closed Mon <a class="cite" href="#s6">6</a></span></p></li>
+          <li><time>09:45</time><p><b>Tea house in the hills</b><span>Oolong, tieguanyin, valley view</span></p></li>
+          <li><time>14:45</time><p><b>Songshan Cultural Park</b><span>Outdoor areas free <a class="cite" href="#s15">15</a> · design shops, Eslite, coffee</span></p></li>
+          <li><time>17:15</time><p><b>Elephant Mountain</b><span>Free trail <a class="cite" href="#s15">15</a> · 20–30 min of stairs</span></p></li>
+          <li><time>18:45</time><p><b>Raohe Street Night Market</b><span>MRT Songshan exit 5, 17:00–24:00 <a class="cite" href="#s11">11</a> · pepper buns, duck wings, pork rib soup <a class="cite" href="#s11">11</a></span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Gondola crystal cabin +NT$50 (≈ RM6) <a class="cite" href="#s5">5</a>. Rain = no view up Elephant Mountain; swap for Huashan 1914 Creative Park <a class="cite" href="#s15">15</a>. Raohe was the most-visited night market in Taiwan in the 2025 visitor survey <a class="cite" href="#s11">11</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 5: <a href="#s5">5</a> <a href="#s6">6</a> <a href="#s11">11</a> <a href="#s15">15</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 6 -->
+    <article class="day day--flip reveal" id="d6" data-chapter="day" data-day="6">
+      <figure class="day__media">
+        <img src="../img/hero.jpg" width="1280" height="2567" alt="Taipei 101 from Elephant Mountain" loading="lazy" decoding="async">
+        <figcaption>Taipei 101 — observatory NT$800 from Jan 2027</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/xlb.jpg" width="1100" height="825" alt="Xiaolongbao" loading="lazy" decoding="async">
+          <img src="../img/beefnoodle.jpg" width="1100" height="1467" alt="Taiwanese beef noodle soup" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Thu 1 April · Day 6</p>
+        <h3>101 &amp; dumplings</h3>
+        <ul class="chips"><li>🏙 NT$800 ≈ RM101</li><li>🥟 Din Tai Fung RM63</li><li>🍧 Yongkang Street</li></ul>
+        <ol class="timeline">
+          <li><time>09:30</time><p><b>Taipei 101 Observatory</b><span>10:00–21:00 <a class="cite" href="#s1">1</a> · NT$800 from 18 Jan 2027 <a class="cite" href="#s2">2</a></span></p></li>
+          <li><time>11:30</time><p><b>Din Tai Fung, Xinyi Rd</b><span>Bib Gourmand <a class="cite" href="#s14">14</a> · ~RM63 pp <a class="cite" href="#s15">15</a> · queue or take a number</span></p></li>
+          <li><time>13:00</time><p><b>Yongkang Street food crawl</b><span>Beef noodles, shaved ice, stationery shops</span></p></li>
+          <li><time>15:00</time><p><b>Daan Forest Park</b><span>Free <a class="cite" href="#s15">15</a> · big trees, benches</span></p></li>
+          <li><time>16:30</time><p><b>Souvenirs now, not at the airport</b><span>Pineapple cakes and tea from a town bakery — cheaper than the terminal</span></p></li>
+          <li><time>19:30</time><p><b>Dinner: T+T ★ (RM339 pp) or Hosu ★</b><span>Prices &amp; booking <a class="cite" href="#s12">12</a> · or beef noodles at Lin Dong Fang / Liu Shandong <a class="cite" href="#s25">25</a><a class="cite" href="#s46">46</a></span></p></li>
+          <li><time>21:00</time><p><b>Cocktails</b><span>Indulge Experimental Bistro <a class="cite" href="#s38">38</a> or Bar Mood, #82 Asia's 50 Best 2026 <a class="cite" href="#s37">37</a></span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Din Tai Fung's Xinyi Road branch runs roughly 10:30/11:00–20:30 daily; the original is the Xinyi Road shop <a class="cite" href="#s27">27</a>. Michelin 2026: Taipei holds 47 starred restaurants — 2 three-star, 9 two-star, 36 one-star <a class="cite" href="#s12">12</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 6: <a href="#s1">1</a> <a href="#s2">2</a> <a href="#s12">12</a> <a href="#s14">14</a> <a href="#s15">15</a> <a href="#s25">25</a> <a href="#s27">27</a> <a href="#s37">37</a> <a href="#s38">38</a> <a href="#s46">46</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 7 — ANNIVERSARY -->
+    <article class="day day--anniv reveal" id="d7" data-chapter="day" data-day="7">
+      <figure class="day__media">
+        <img src="../img/hotspring.jpg" width="1100" height="733" alt="Beitou Hot Spring Museum" loading="lazy" decoding="async">
+        <figcaption>Beitou — your anniversary afternoon</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/breakfast.jpg" width="1100" height="733" alt="Youtiao — Chinese fried dough sticks" loading="lazy" decoding="async">
+          <img src="../img/beitou.jpg" width="1100" height="618" alt="Beitou Thermal Valley" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date"><span class="lamp" aria-hidden="true"></span>Fri 2 April · Day 7 · anniversary</p>
+        <h3>Hot spring, then three stars 💛</h3>
+        <ul class="chips chips--gold"><li>💛 anniversary</li><li>🛁 RM316–443</li><li>🍽 book in early March</li></ul>
+        <ol class="timeline">
+          <li><time>07:00</time><p><b>Fu Hang Soy Milk</b><span>2F, 108 Zhongxiao E Rd Sec 1 · Tue–Sun 05:30–12:30, closed Mon <a class="cite" href="#s26">26</a></span></p></li>
+          <li><time>08:30</time><p><b>Slow morning on Chifeng Street</b><span>Boutiques, coffee, no rushing</span></p></li>
+          <li><time>14:30</time><p><b>Private hot-spring room, Beitou</b><span>NT$2,500–3,500 for ~90 min, reservation only <a class="cite" href="#s30">30</a><a class="cite" href="#s31">31</a> · or a cooking class, NT$2,300 pp <a class="cite" href="#s29">29</a></span></p></li>
+          <li><time>19:00</time><p><b>Anniversary dinner</b><span>Pick one below · mention the anniversary when booking <a class="cite" href="#s12">12</a></span></p></li>
+          <li><time>21:30</time><p><b>Cocktails or dessert</b><span>Indulge <a class="cite" href="#s38">38</a> or Bar Mood <a class="cite" href="#s37">37</a></span></p></li>
+        </ol>
+
+        <div class="dinner-picks">
+          <a class="pick" href="#eat"><b>NOBUO ★★</b><span>≈ RM1,303 for two</span><em>our pick · ten courses <a class="cite" href="#s12">12</a></em></a>
+          <a class="pick pick--top" href="#eat"><b>Taïrroir ★★★</b><span>≈ RM2,473 for two</span><em>modern Taiwanese <a class="cite" href="#s12">12</a></em></a>
+          <a class="pick" href="#eat"><b>T+T ★</b><span>≈ RM747 for two</span><em>best-value star <a class="cite" href="#s12">12</a></em></a>
+        </div>
+
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>Book about 30 days ahead — <b>early March 2027</b>. Taïrroir opens 30 days ahead via inline and closes Tue/Wed; NOBUO books via inline; T+T online. Prices are per person before the 10% service charge <a class="cite" href="#s12">12</a>. Hot-spring day rooms: Grand View Resort Beitou NT$2,500–3,500 <a class="cite" href="#s30">30</a>; Kagaya's 5F private spring takes two for up to 90 minutes <a class="cite" href="#s31">31</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 7: <a href="#s12">12</a> <a href="#s26">26</a> <a href="#s29">29</a> <a href="#s30">30</a> <a href="#s31">31</a> <a href="#s37">37</a> <a href="#s38">38</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 8 -->
+    <article class="day day--flip reveal" id="d8" data-chapter="day" data-day="8">
+      <figure class="day__media">
+        <img src="../img/tamsui.jpg" width="1100" height="618" alt="Tamsui Old Street" loading="lazy" decoding="async">
+        <figcaption>Tamsui Old Street and the river ferry</figcaption>
+        <div class="day__thumbs">
+          <img src="../img/miaokou.jpg" width="1100" height="695" alt="Keelung Miaokou Night Market" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Sat 3 April · Day 8</p>
+        <h3>River &amp; seafood night</h3>
+        <ul class="chips"><li>⛴ ferry RM5</li><li>⚠️ holiday weekend</li><li>🦀 Keelung by train</li></ul>
+        <ol class="timeline">
+          <li><time>09:00</time><p><b>MRT Red Line → Tamsui</b><span>~40 min · end of the line <a class="cite" href="#s15">15</a></span></p></li>
+          <li><time>09:45</time><p><b>Tamsui Old Street</b><span>Iron eggs, fish-ball soup, riverside path</span></p></li>
+          <li><time>11:00</time><p><b>Ferry to Bali</b><span>NT$40 ≈ RM5 one way <a class="cite" href="#s42">42</a><a class="cite" href="#s43">43</a> · every 15–30 min, 07:00–20:00</span></p></li>
+          <li><time>15:30</time><p><b>Back in Taipei · rest</b><span></span></p></li>
+          <li><time>18:00</time><p><b>Keelung Miaokou Night Market</b><span>TRA local NT$62 ≈ RM8, 38–45 min <a class="cite" href="#s44">44</a> · seafood market <a class="cite" href="#s11">11</a></span></p></li>
+          <li><time>21:30</time><p><b>Pack</b><span>EasyCard stays out for the morning</span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>3–6 April is a public-holiday stretch (Children's Day 4 Apr + Tomb Sweeping Day 5 Apr) <a class="cite" href="#s20">20</a>: trains sell out and sights are packed. Keep it local, go early, and skip any ticketed attraction today.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 8: <a href="#s11">11</a> <a href="#s15">15</a> <a href="#s20">20</a> <a href="#s42">42</a> <a href="#s43">43</a> <a href="#s44">44</a></p>
+      </div>
+    </article>
+
+    <!-- DAY 9 -->
+    <article class="day reveal" id="d9" data-chapter="day" data-day="9">
+      <figure class="day__media">
+        <img src="../img/taipeimain.jpg" width="1100" height="735" alt="Taipei Main Station" loading="lazy" decoding="async">
+        <figcaption>Taipei Main Station — Airport MRT is on B1</figcaption>
+      </figure>
+      <div class="day__body">
+        <p class="day__date">Sun 4 April · Day 9</p>
+        <h3>Fly home</h3>
+        <ul class="chips"><li>✈️ 15:10 flight</li><li>⏰ airport by 12:10</li><li>🧳 leave hotel 10:45</li></ul>
+        <ol class="timeline">
+          <li><time>08:30</time><p><b>Breakfast + last walk</b><span></span></p></li>
+          <li><time>09:45</time><p><b>Check out</b><span>In-town check-in at Taipei Main A1 B1 (06:00–21:30) for some airlines <a class="cite" href="#s10">10</a></span></p></li>
+          <li><time>11:15</time><p><b>Airport MRT Express</b><span>From A1 at :00/:15/:30/:45 · 35–39 min · NT$160 <a class="cite" href="#s10">10</a></span></p></li>
+          <li><time>12:05</time><p><b>Airport — 3 hours before</b><span>Children's Day, so queues are long <a class="cite" href="#s20">20</a></span></p></li>
+          <li><time>15:10</time><p><b>Depart TPE</b><span>Happy anniversary 🌙</span></p></li>
+        </ol>
+        <details class="more"><summary>More details</summary>
+          <div>
+            <p>In-town check-in covers China Airlines, Mandarin Airlines, EVA Air, Uni Air, Cathay Pacific and STARLUX only, and needs 3+ hours before departure; the tax-refund desk is beside the Airport MRT station at Taipei Main <a class="cite" href="#s10">10</a>.</p>
+          </div>
+        </details>
+        <p class="srcs">Sources for day 9: <a href="#s10">10</a> <a href="#s20">20</a></p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ───────────── EAT ───────────── -->
+<section id="eat" class="sec" data-chapter="eat">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">食</span>Eat</h2>
+    <p class="sec-note">Taipei's food is cheap at the bottom and world-class at the top. Prices in RM converted at RM1 ≈ NT$7.90 <a class="cite" href="#s41">41</a>.</p>
+  </header>
+
+  <div class="grid-2">
+    <figure class="photo reveal"><img src="../img/xlb.jpg" width="1100" height="825" alt="Xiaolongbao soup dumplings" loading="lazy" decoding="async"><figcaption>Xiao long bao — Din Tai Fung, Xinyi Rd · <b>RM63 pp</b> <a class="cite" href="#s15">15</a></figcaption></figure>
+    <figure class="photo reveal" style="--i:1"><img src="../img/beefnoodle.jpg" width="1100" height="1467" alt="Beef noodle soup" loading="lazy" decoding="async"><figcaption>Beef noodle soup — Taipei's national dish · <b>RM32–44</b> <a class="cite" href="#s25">25</a></figcaption></figure>
+  </div>
+
+  <h3 class="sub">The dishes</h3>
+  <ul class="dishlist">
+    <li class="reveal" style="--i:0"><b>Xiao long bao</b><span>Soup dumplings</span><em>RM63 <a class="cite" href="#s15">15</a></em></li>
+    <li class="reveal" style="--i:1"><b>Beef noodle soup</b><span>Dark &amp; spicy, or clear &amp; sweet</span><em>RM32–44 <a class="cite" href="#s25">25</a></em></li>
+    <li class="reveal" style="--i:2"><b>Pepper bun</b><span>Raohe, temple end — join the queue</span><em>RM8 <a class="cite" href="#s11">11</a></em></li>
+    <li class="reveal" style="--i:3"><b>Oyster omelette</b><span>Ningxia night market</span><em>RM12 <a class="cite" href="#s11">11</a></em></li>
+    <li class="reveal" style="--i:4"><b>Sheng jian bao</b><span>Shilin — Bib Gourmand stall</span><em>RM10 <a class="cite" href="#s11">11</a></em></li>
+    <li class="reveal" style="--i:5"><b>Soy-milk breakfast</b><span>Fu Hang, or any corner diner</span><em>RM19 <a class="cite" href="#s15">15</a></em></li>
+    <li class="reveal" style="--i:6"><b>Shaved ice</b><span>Raohe, and most night markets</span><em>RM15 <a class="cite" href="#s11">11</a></em></li>
+    <li class="reveal" style="--i:7"><b>Taro balls</b><span>Liu Yu Zi, Ningxia</span><em>RM9 <a class="cite" href="#s11">11</a></em></li>
+  </ul>
+  <p class="fine">Street-food prices (NT$60–100 a dish, night-market dinner NT$200–300 pp) from the Taipei budget guide <a class="cite" href="#s15">15</a>; stall recommendations from the night-market surveys <a class="cite" href="#s11">11</a>.</p>
+
+  <h3 class="sub">The night markets</h3>
+  <div class="mkts">
+    <article class="mkt reveal" style="--i:0">
+      <img src="../img/raohe.jpg" width="1100" height="825" alt="Raohe Street Night Market" loading="lazy" decoding="async">
+      <div><p class="mkt__tag">Day 5 · MRT Songshan · 17:00–24:00 <a class="cite" href="#s11">11</a></p><h4>Raohe Street</h4><p>Best all-rounder. One 600 m lane, highest hit rate in the city.</p><p class="mkt__order">Pepper bun · duck wings · pork rib soup · peanut mochi</p></div>
+    </article>
+    <article class="mkt reveal" style="--i:1">
+      <img src="../img/ningxia.jpg" width="1100" height="734" alt="Ningxia Night Market" loading="lazy" decoding="async">
+      <div><p class="mkt__tag">Day 1 · MRT Shuanglian · 17:00–24:00 <a class="cite" href="#s11">11</a></p><h4>Ningxia</h4><p>Short, almost all food. Old-school Taiwanese snacks.</p><p class="mkt__order">Taro balls · oyster omelette · chicken rice · pork liver soup</p></div>
+    </article>
+    <article class="mkt reveal" style="--i:2">
+      <img src="../img/shilin.jpg" width="1100" height="1467" alt="Shilin Night Market" loading="lazy" decoding="async">
+      <div><p class="mkt__tag">Day 4 · MRT Jiantan · 16:00–24:00 <a class="cite" href="#s11">11</a></p><h4>Shilin</h4><p>The spectacle — plus an air-conditioned food court for rainy nights.</p><p class="mkt__order">Sheng jian bao (Bib Gourmand) · oyster omelette · chicken cutlet</p></div>
+    </article>
+    <article class="mkt reveal" style="--i:3">
+      <img src="../img/miaokou.jpg" width="1100" height="695" alt="Keelung Miaokou Night Market" loading="lazy" decoding="async">
+      <div><p class="mkt__tag">Day 8 · TRA to Keelung <a class="cite" href="#s44">44</a></p><h4>Keelung Miaokou</h4><p>A seafood pilgrimage 45 min out of town.</p><p class="mkt__order">Crab soup · eel noodles · tempura · pink shrimp omelette</p></div>
+    </article>
+  </div>
+  <p class="fine">Eight Taipei night-market stalls hold 2026 Bib Gourmand status (Nanjichang 2, Huaxi 2, Shilin 1, Gongguan 1, Shuangcheng St 1, Liaoning 1) <a class="cite" href="#s11">11</a><a class="cite" href="#s13">13</a>. Cash is king at markets <a class="cite" href="#s11">11</a>.</p>
+
+  <h3 class="sub">Anniversary dinner · Fri 2 April</h3>
+  <div class="tablewrap">
+    <table class="table">
+      <thead><tr><th>Restaurant</th><th>Stars</th><th>What</th><th>Each (NT$)</th><th>For two (RM)</th><th>Book</th></tr></thead>
+      <tbody>
+        <tr class="pick"><td><b>NOBUO</b> <span class="tag">our pick</span></td><td>★★</td><td>Seafood-led, ten courses, quiet room</td><td>4,680</td><td><b>≈ 1,303</b></td><td>inline · closed Mon/Tue</td></tr>
+        <tr><td><b>Taïrroir</b></td><td>★★★</td><td>Modern Taiwanese, Chef Kai Ho</td><td>8,880</td><td>≈ 2,473</td><td>opens 30 days ahead (3 Mar)</td></tr>
+        <tr><td><b>A</b></td><td>★★</td><td>French; drinks pairing included</td><td>≈ 6,850</td><td>≈ 1,911</td><td>tables on the 1st</td></tr>
+        <tr><td><b>Molino de Urdániz</b></td><td>★★</td><td>Spanish; veg menu</td><td>5,680</td><td>≈ 1,582</td><td>inline</td></tr>
+        <tr><td><b>Mume</b></td><td>★</td><td>Modern European–Taiwanese</td><td>3,980</td><td>≈ 1,109</td><td>inline</td></tr>
+        <tr><td><b>T+T</b></td><td>★</td><td>Asian contemporary, great value</td><td>2,680</td><td>≈ 747</td><td>online</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">All stars, prices and booking channels from Taipei Travel Geek's 2026 Michelin guide round-up, checked Dec 2026 <a class="cite" href="#s12">12</a>; Michelin's own 2026 Bib Gourmand list <a class="cite" href="#s13">13</a>. Bars: Indulge <a class="cite" href="#s38">38</a> · Bar Mood and To Infinity &amp; Beyond on Asia's 50 Best Bars 2026 <a class="cite" href="#s37">37</a>.</p>
+</section>
+
+<!-- ───────────── MALAYSIA ───────────── -->
+<section id="malaysia" class="sec sec--dark" data-chapter="malaysia">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">馬</span>For Malaysians</h2>
+    <p class="sec-note">Passport, ringgit and the holiday weekend — the three practical things to know before you book.</p>
+  </header>
+
+  <div class="my-grid">
+    <article class="mycard mycard--big reveal" style="--i:0">
+      <img src="../img/ximending.jpg" width="1100" height="735" alt="Ximending's Red House at night" loading="lazy" decoding="async">
+      <div>
+        <p class="mycard__tag">🛂 Passport</p>
+        <h3>Malaysian passport = 30 days visa-free</h3>
+        <p>Malaysia sits in Taiwan's 30-day visa-exempt group <a class="cite" href="#s19">19</a>; the nine days fit easily. Bring a passport valid 6 months, a return ticket and your hotel address <a class="cite" href="#s18">18</a>. No visa, no e-permit, no fee. <a class="cite" href="#s18">18</a></p>
+      </div>
+    </article>
+
+    <article class="mycard reveal" style="--i:1">
+      <p class="mycard__tag">💱 Money</p>
+      <h3>RM ↔ NT$ at a glance</h3>
+      <p><b>RM1 ≈ NT$7.90</b> (Dec 2026) <a class="cite" href="#s41">41</a>. Quick mental maths: divide NT$ by 8.</p>
+      <ul class="ticks">
+        <li>MRT ride: NT$20–65 → <b>RM2.50–8</b> <a class="cite" href="#s15">15</a></li>
+        <li>Night-market dinner: NT$200–300 → <b>RM25–38</b> <a class="cite" href="#s15">15</a></li>
+        <li>Airport MRT: NT$160 → <b>RM20</b> <a class="cite" href="#s10">10</a></li>
+        <li>Restaurant meal: NT$500–800 → <b>RM63–101</b> <a class="cite" href="#s15">15</a></li>
+      </ul>
+      <div class="conv" aria-label="Currency converter">
+        <label>NT$ <input id="convNT" type="number" inputmode="numeric" placeholder="1000" min="0" step="10"></label>
+        <span rel="output">= <b id="convRM">RM 126.58</b></span>
+      </div>
+      <p class="fine">ATMs at 7-Eleven and FamilyMart accept foreign Visa/Mastercard, NT$0–70 fee per withdrawal <a class="cite" href="#s15">15</a>.</p>
+    </article>
+
+    <article class="mycard reveal" style="--i:2">
+      <p class="mycard__tag">🌦 Weather</p>
+      <h3>Spring rains, 16–26°C</h3>
+      <p>Central Weather Administration 30-year averages: March 16.0–22.7°C with 157 mm of rain; April 19.3–26.4°C with 153 mm — rain on roughly half the days <a class="cite" href="#s16">16</a><a class="cite" href="#s17">17</a>.</p>
+      <p class="fine">Pack: a lightweight rain shell, one umbrella, layers, two pairs of walking shoes, Type A/B adapter (110 V) <a class="cite" href="#s21">21</a>, reusable bottle (free chilled water in every MRT station) <a class="cite" href="#s15">15</a>.</p>
+    </article>
+
+    <article class="mycard reveal" style="--i:3">
+      <p class="mycard__tag">📅 Holiday</p>
+      <h3>3–6 April is a long weekend</h3>
+      <p>Children's Day (4 April) and Tomb Sweeping Day (5 April) fall together in 2027; per the official 2027 work calendar and holiday analyses, expect a Sat–Tue break <a class="cite" href="#s20">20</a>.</p>
+      <p class="fine">What it means: book trains and the hotel early, expect packed sights on 3–4 April, and leave for the airport 3 hours before your 15:10 flight on 4 April.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────── SLEEP ───────────── -->
+<section id="stay" class="sec sec--alt" data-chapter="stay">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">宿</span>Sleep</h2>
+    <p class="sec-note">Base in <b>Zhongshan</b>: one stop from Taipei Main, on the Red &amp; Green lines, a night market 10 minutes' walk away. One hotel for all eight nights. <a class="cite" href="#s34">34</a><a class="cite" href="#s35">35</a><a class="cite" href="#s36">36</a></p>
+  </header>
+
+  <ul class="hotels">
+    <li class="reveal" style="--i:0"><div class="hotels__name"><b>Regent Taipei</b><span>Zhongshan · Luxury <a class="cite" href="#s34">34</a></span></div><div class="hotels__bar"><i style="--w:100%"></i></div><em>RM1,139–1,772 <small>/night</small></em></li>
+    <li class="reveal" style="--i:1"><div class="hotels__name"><b>Palais de Chine</b><span>Taipei Main · Upscale <a class="cite" href="#s34">34</a></span></div><div class="hotels__bar"><i style="--w:80%"></i></div><em>RM759–1,139</em></li>
+    <li class="reveal" style="--i:2"><div class="hotels__name"><b>Caesar Park Taipei</b><span>Taipei Main · Mid <a class="cite" href="#s34">34</a></span></div><div class="hotels__bar"><i style="--w:56%"></i></div><em>RM443–696</em></li>
+    <li class="reveal" style="--i:3"><div class="hotels__name"><b>citizenM North Gate</b><span>Beimen · Mid <a class="cite" href="#s34">34</a></span></div><div class="hotels__bar"><i style="--w:48%"></i></div><em>RM380–570</em></li>
+    <li class="reveal" style="--i:4"><div class="hotels__name"><b>Dandy Hotel Daan Park</b><span>Da'an · Value <a class="cite" href="#s34">34</a></span></div><div class="hotels__bar"><i style="--w:40%"></i></div><em>RM354–506</em></li>
+    <li class="reveal" style="--i:5"><div class="hotels__name"><b>Grand View Resort Beitou</b><span>Beitou · hot-spring day use <a class="cite" href="#s30">30</a></span></div><div class="hotels__bar"><i style="--w:34%"></i></div><em>RM316–443 <small>/room</small></em></li>
+  </ul>
+  <p class="fine">Rates are indicative for late March 2027, converted from the hotels' and guides' 2026 figures — Zhongshan mid-range hotels run NT$2,500–4,500 a night <a class="cite" href="#s35">35</a>; specific hotel names and positions from TodoList Taiwan's 2026 guide <a class="cite" href="#s34">34</a> and the couples' area guide <a class="cite" href="#s36">36</a>. Book a cancellable double 3 months out and re-shop at 8 weeks.</p>
+</section>
+
+<!-- ───────────── MOVE ───────────── -->
+<section id="move" class="sec" data-chapter="move">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">行</span>Move</h2>
+    <p class="sec-note">The MRT is cheap, clean and English-signed. Tap a contactless card or phone; get an EasyCard for buses and shops. <a class="cite" href="#s33">33</a></p>
+  </header>
+
+  <div class="grid-2">
+    <figure class="photo reveal"><img src="../img/mrt.jpg" width="1100" height="825" alt="Taipei metro train at a station" loading="lazy" decoding="async"><figcaption>Taipei MRT — NT$20–65 a ride · <b>RM2.50–8</b> <a class="cite" href="#s15">15</a></figcaption></figure>
+    <div class="airport-grid">
+      <article class="air reveal" style="--i:0"><p class="air__tag">Best</p><h4>Airport MRT Express</h4><p><b>RM20</b> · 35–39 min <a class="cite" href="#s10">10</a></p><span>Purple train, every 15 min. From T1 at :13/:28/:43/:58.</span></article>
+      <article class="air reveal" style="--i:1"><p class="air__tag">Cheap</p><h4>Bus 1819</h4><p><b>RM17</b> · 55–75 min <a class="cite" href="#s10">10</a></p><span>Runs 24 hours to Taipei Bus Station.</span></article>
+      <article class="air reveal" style="--i:2"><p class="air__tag">Door-to-door</p><h4>Taxi / Uber</h4><p><b>RM152–241</b> · ~45 min <a class="cite" href="#s10">10</a></p><span>Use the official queue at arrivals.</span></article>
+      <article class="air reveal" style="--i:3"><p class="air__tag">Card</p><h4>EasyCard</h4><p><b>RM13</b> + top up <a class="cite" href="#s15">15</a></p><span>Buses, MRT, gondola, 7-Eleven. Refund at the airport.</span></article>
+    </div>
+  </div>
+
+  <h3 class="sub">Day-trip fares</h3>
+  <div class="tablewrap">
+    <table class="table table--compact">
+      <thead><tr><th>Leg</th><th>How</th><th>Fare each</th><th>RM</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Taipei Main → Yehliu</td><td>Bus 1815, East Gate 3</td><td>NT$99</td><td>RM13</td><td><a class="cite" href="#s9">9</a></td></tr>
+        <tr><td>Yehliu Geopark entry</td><td>—</td><td>NT$120</td><td>RM15</td><td><a class="cite" href="#s9">9</a></td></tr>
+        <tr><td>Ruifang → Shifen</td><td>Pingxi Line day pass</td><td>NT$80</td><td>RM10</td><td><a class="cite" href="#s9">9</a></td></tr>
+        <tr><td>Ruifang → Jiufen</td><td>Bus 856</td><td>NT$15</td><td>RM2</td><td><a class="cite" href="#s9">9</a></td></tr>
+        <tr><td>Jiufen → Taipei</td><td>Bus 1062</td><td>NT$94</td><td>RM12</td><td><a class="cite" href="#s9">9</a></td></tr>
+        <tr><td>Tamsui ↔ Bali</td><td>Ferry, 07:00–20:00</td><td>NT$40</td><td>RM5</td><td><a class="cite" href="#s42">42</a></td></tr>
+        <tr><td>Taipei → Keelung</td><td>TRA local train, 38–45 min</td><td>NT$62</td><td>RM8</td><td><a class="cite" href="#s44">44</a></td></tr>
+        <tr><td>Maokong Gondola</td><td>one way (+NT$50 crystal)</td><td>NT$180</td><td>RM23</td><td><a class="cite" href="#s5">5</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">Metro passes: 1-day NT$150 (≈ RM19), 24-hour NT$180 (≈ RM23) <a class="cite" href="#s32">32</a> — only pay off at 5+ rides a day, which this plan doesn't need. Apps: Google Maps (download Taipei offline) <a class="cite" href="#s15">15</a>, <b>inline</b> for restaurant bookings <a class="cite" href="#s12">12</a>, Uber, Taiwan Railway.</p>
+</section>
+
+<!-- ───────────── MONEY ───────────── -->
+<section id="money" class="sec sec--alt" data-chapter="money">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">費</span>Money, in RM</h2>
+    <p class="sec-note">For two people, eight nights. Every line, every assumption, with the arithmetic shown. <b>RM1 ≈ NT$7.90</b> <a class="cite" href="#s41">41</a>. Switch tiers to see what changes.</p>
+  </header>
+
+  <div class="tiers" role="tablist" aria-label="Budget tier">
+    <button role="tab" aria-selected="false" data-tier="value">Value · RM8.6k</button>
+    <button role="tab" aria-selected="true" data-tier="mid">Recommended · RM12.7k</button>
+    <button role="tab" aria-selected="false" data-tier="comfort">Comfort · RM21.4k</button>
+  </div>
+
+  <p class="tier-note" id="tierNote"></p>
+
+  <div class="budget-card">
+    <div class="tablewrap">
+      <table class="table table--budget" id="budgetTable">
+        <thead>
+          <tr><th>Line item</th><th>Assumption</th><th class="num">NT$</th><th class="num">RM</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr data-row="stay"><td><b>Stay</b> · 8 nights</td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s34">34</a><a class="cite" href="#s35">35</a></td></tr>
+          <tr data-row="food"><td><b>Food &amp; drink</b> · 9 days</td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s15">15</a></td></tr>
+          <tr data-row="dinner"><td><b>Anniversary dinner</b></td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s12">12</a></td></tr>
+          <tr data-row="sights"><td><b>Attractions</b> (101, museum, gondola, Yehliu)</td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s1">1</a><a class="cite" href="#s3">3</a><a class="cite" href="#s5">5</a><a class="cite" href="#s9">9</a></td></tr>
+          <tr data-row="extras"><td><b>Hot spring / class</b></td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s30">30</a><a class="cite" href="#s29">29</a></td></tr>
+          <tr data-row="transport"><td><b>Transport</b></td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s10">10</a><a class="cite" href="#s9">9</a><a class="cite" href="#s42">42</a><a class="cite" href="#s44">44</a></td></tr>
+          <tr data-row="esim"><td><b>eSIM / data</b></td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td><a class="cite" href="#s39">39</a><a class="cite" href="#s40">40</a></td></tr>
+          <tr data-row="gifts"><td><b>Souvenirs &amp; gifts</b></td><td data-assump>—</td><td class="num" data-nt>—</td><td class="num" data-rm>—</td><td>—</td></tr>
+          <tr class="sub"><td>Subtotal</td><td data-sub-note></td><td class="num" data-nt id="subNT">—</td><td class="num" data-rm id="subRM">—</td><td></td></tr>
+          <tr class="sub"><td><b>Buffer +10%</b></td><td>Contingency on the subtotal</td><td class="num" data-nt id="bufNT">—</td><td class="num" data-rm id="bufRM">—</td><td>—</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td><b>Total for two</b></td><td id="totalMath">—</td><td class="num" data-nt id="totalNT">—</td><td class="num" data-rm id="totalRM">—</td><td><a class="cite" href="#s41">41</a></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal"><p class="card__tag">💸 Splurge</p><h3>The anniversary dinner</h3><p>And a private hot-spring room in Beitou (NT$2,500–3,500 ≈ RM316–443 for 90 minutes <a class="cite" href="#s30">30</a>). Everything else can be cheap.</p></div>
+    <div class="card reveal" style="--i:1"><p class="card__tag">🪙 Save</p><h3>Skip metro passes, take the MRT from the airport</h3><p>Free: temples, Dihua Street, Dadaocheng sunset, Elephant Mountain, Beitou Thermal Valley <a class="cite" href="#s15">15</a>. Breakfast on the street, not at the hotel.</p></div>
+  </div>
+  <p class="fine">No tipping in Taiwan; restaurants that want it add 10% <a class="cite" href="#s15">15</a>. Michelin dinner prices are per person before the 10% service <a class="cite" href="#s12">12</a>. Prices checked Dec 2026 — allow ±10–15%. Food and hotel figures come from the 2026 city guides <a class="cite" href="#s15">15</a><a class="cite" href="#s35">35</a>.</p>
+</section>
+
+<!-- ───────────── KNOW ───────────── -->
+<section id="know" class="sec sec--dark" data-chapter="know">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">知</span>Know before you go</h2>
+    <p class="sec-note">Weather, safety, what to pack, emergency numbers and the few phrases you'll actually use — each with its source.</p>
+  </header>
+
+  <div class="know-grid">
+    <article class="kcard reveal">
+      <h3>🌦 Spring rains</h3>
+      <div class="temps">
+        <div><b>Mar</b><span>16–23°C</span><i style="--w:46%"></i></div>
+        <div><b>Apr</b><span>19–26°C</span><i style="--w:74%"></i></div>
+      </div>
+      <p>Rain on about half the days, usually a passing shower; high humidity <a class="cite" href="#s16">16</a><a class="cite" href="#s17">17</a>.</p>
+    </article>
+    <article class="kcard reveal" style="--i:1">
+      <h3>🎒 Pack</h3>
+      <ul class="ticks">
+        <li>Rain shell + one good umbrella</li>
+        <li>T-shirts, one light layer, one cardigan</li>
+        <li>Two pairs of walking shoes — Jiufen is stone steps</li>
+        <li>Type A/B plug adapter (110 V) <a class="cite" href="#s21">21</a></li>
+        <li>Reusable bottle — free chilled water in every MRT station <a class="cite" href="#s15">15</a></li>
+        <li>Sunscreen; April hits 26–28°C <a class="cite" href="#s16">16</a></li>
+      </ul>
+    </article>
+    <article class="kcard reveal" style="--i:2">
+      <h3>🛡 Safety &amp; scams</h3>
+      <ul class="ticks">
+        <li>Very safe city; watch bags at Shilin, Raohe, Taipei Main and packed trains <a class="cite" href="#s23">23</a><a class="cite" href="#s24">24</a></li>
+        <li>Some Shilin cut-fruit stalls overcharge by weight — agree the price first <a class="cite" href="#s11">11</a></li>
+        <li>Use the meter or Uber; official taxi queue at the airport <a class="cite" href="#s10">10</a></li>
+        <li>No eating, drinking or gum on the MRT — fines apply <a class="cite" href="#s15">15</a></li>
+        <li>No tipping anywhere <a class="cite" href="#s15">15</a></li>
+      </ul>
+    </article>
+    <article class="kcard reveal" style="--i:3">
+      <h3>☎️ Numbers</h3>
+      <ul class="numbers">
+        <li><b>110</b><span>Police <a class="cite" href="#s22">22</a></span></li>
+        <li><b>119</b><span>Ambulance / fire <a class="cite" href="#s22">22</a></span></li>
+        <li><b>112</b><span>Mobile emergency <a class="cite" href="#s22">22</a></span></li>
+        <li><b>0800-011-765</b><span>Tourism hotline, 24 h <a class="cite" href="#s22">22</a></span></li>
+        <li><b>0800-024-111</b><span>Foreigner info, 24 h <a class="cite" href="#s22">22</a></span></li>
+      </ul>
+    </article>
+    <article class="kcard kcard--wide reveal" style="--i:4">
+      <h3>🗣 Phrases</h3>
+      <div class="phrases">
+        <div><b lang="zh-Hant">你好</b><span>nǐ hǎo · hello</span></div>
+        <div><b lang="zh-Hant">謝謝</b><span>xièxiè · thank you</span></div>
+        <div><b lang="zh-Hant">多少錢？</b><span>duōshǎo qián · how much?</span></div>
+        <div><b lang="zh-Hant">一份</b><span>yī fèn · one portion</span></div>
+        <div><b lang="zh-Hant">不要辣</b><span>bù yào là · no chilli</span></div>
+        <div><b lang="zh-Hant">內用</b><span>nèiyòng · eat in</span></div>
+        <div><b lang="zh-Hant">結帳</b><span>jiézhàng · the bill</span></div>
+        <div><b lang="zh-Hant">廁所在哪裡？</b><span>cèsuǒ zài nǎlǐ · toilet?</span></div>
+      </div>
+      <p class="fine">Standard Mandarin in Traditional characters as used in Taiwan (our own transliterations).</p>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────── BOOK ───────────── -->
+<section id="book" class="sec" data-chapter="book">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">訂</span>Book these</h2>
+    <p class="sec-note">Ticks are saved in this browser. Start with the anniversary dinner — that's the one that sells out. <a class="cite" href="#s12">12</a></p>
+  </header>
+
+  <div class="checklist-wrap">
+    <div class="checklist-progress" aria-hidden="true"><span id="checkFill"></span></div>
+    <p class="checklist-count" id="checkCount">0 of 9 booked</p>
+    <ul class="checklist" id="checklist">
+      <li><label><input type="checkbox" data-key="hotel"><span><b>Hotel, 8 nights</b> — Zhongshan, cancellable · ~RM1,600–2,500 <a class="cite" href="#s35">35</a></span></label></li>
+      <li><label><input type="checkbox" data-key="dinner"><span><b>Anniversary dinner, 2 April</b> — book early March · NOBUO ★★ ≈ RM1,303 <a class="cite" href="#s12">12</a></span></label></li>
+      <li><label><input type="checkbox" data-key="spring"><span><b>Beitou hot-spring room</b> or CookInn class — Fri 2 Apr afternoon <a class="cite" href="#s30">30</a><a class="cite" href="#s29">29</a></span></label></li>
+      <li><label><input type="checkbox" data-key="bar"><span><b>Cocktail bar, 2 April</b> — Indulge or Bar Mood <a class="cite" href="#s38">38</a><a class="cite" href="#s37">37</a></span></label></li>
+      <li><label><input type="checkbox" data-key="dtf"><span><b>Din Tai Fung Xinyi Rd</b> and <b>T+T / Hosu</b> for 1 April — inline <a class="cite" href="#s27">27</a><a class="cite" href="#s12">12</a></span></label></li>
+      <li><label><input type="checkbox" data-key="esim"><span><b>eSIM</b> for each phone — 10 days unlimited ≈ RM75–95 each <a class="cite" href="#s39">39</a><a class="cite" href="#s40">40</a></span></label></li>
+      <li><label><input type="checkbox" data-key="maps"><span><b>Offline Taipei map</b> + inline + Uber + TableCheck installed</span></label></li>
+      <li><label><input type="checkbox" data-key="daytrip"><span><b>Monday 29 Mar plan</b> — buses need no booking; a private car does <a class="cite" href="#s9">9</a></span></label></li>
+      <li><label><input type="checkbox" data-key="visa"><span><b>Passport validity 6 months</b> — Malaysian passport = 30 days visa-free <a class="cite" href="#s19">19</a></span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────── SOURCES ───────────── -->
+<section id="sources" class="sec sec--alt" data-chapter="sources">
+  <header class="sec-head">
+    <h2><span class="cjk" lang="zh-Hant">源</span>Sources</h2>
+    <p class="sec-note">Every claim on this page points to a number below. All links were opened and checked on <b>25 December 2026</b>. Full URLs are printed so you can copy or cross-check them yourself.</p>
+  </header>
+
+  <ol class="sources">
+    <li id="s1"><b>Taipei 101 Observatory</b> — opening hours &amp; tickets. Official site.<br><a href="https://www.taipei-101.com.tw/en/observatory">https://www.taipei-101.com.tw/en/observatory</a></li>
+    <li id="s2"><b>Typdit</b> — Taipei 101 Observatory ticket NT$800 from 18 Jan 2027; 10:00–21:00 daily. Updated 13 Dec 2026.<br><a href="https://typdit.com/en/taiwan/taipei/taipei-101/">https://typdit.com/en/taiwan/taipei/taipei-101/</a></li>
+    <li id="s3"><b>National Palace Museum</b> — Admission: regular NT$350. Official.<br><a href="https://www.npm.gov.tw/Articles.aspx?l=2&sno=02007004">https://www.npm.gov.tw/Articles.aspx?l=2&sno=02007004</a></li>
+    <li id="s4"><b>National Palace Museum</b> — Hours: Tue–Sun 09:00–17:00, closed Mondays; 2027 special Monday openings. Official.<br><a href="https://www.npm.edu.tw/Articles.aspx?l=2&sno=02007001">https://www.npm.edu.tw/Articles.aspx?l=2&sno=02007001</a></li>
+    <li id="s5"><b>Maokong Gondola</b> — Tickets: NT$180 one way, crystal cabin +NT$50. Official.<br><a href="https://english.gondola.taipei/cp.aspx?n=E4630E5560FF5D8F">https://english.gondola.taipei/cp.aspx?n=E4630E5560FF5D8F</a></li>
+    <li id="s6"><b>Maokong Gondola</b> — Hours: weekdays 09:00–21:00, closed Mondays. Official.<br><a href="https://english.gondola.taipei/cp.aspx?n=0FC5FEA256DB1B77">https://english.gondola.taipei/cp.aspx?n=0FC5FEA256DB1B77</a></li>
+    <li id="s7"><b>Taipei City Government</b> — Zhuzihu Calla Lily &amp; Hydrangea Festival, Mar 14–Apr 26 (2026 season).<br><a href="https://english.gov.taipei/News_Content.aspx?n=62437C39128E120D&s=B7916B7E11AA8008&sms=EF507CAB62FB9572">https://english.gov.taipei/News_Content.aspx?n=62437C39128E120D&amp;s=B7916B7E11AA8008&amp;sms=EF507CAB62FB9572</a></li>
+    <li id="s8"><b>Taipei Travel</b> — 2026 Zhuzihu Calla Lily &amp; Hydrangea Festival (13 Mar – 21 Jun 2026 dates).<br><a href="https://www.travel.taipei/en/event-calendar/details/66740">https://www.travel.taipei/en/event-calendar/details/66740</a></li>
+    <li id="s9"><b>Mokaair</b> — Jiufen, Shifen and Yehliu on public transport: exact bus numbers and fares, verified Sep 2026. Updated 21 Sep 2026.<br><a href="https://mokaair.com/en/guides/howto/jiufen-shifen-yehliu-day-trip">https://mokaair.com/en/guides/howto/jiufen-shifen-yehliu-day-trip</a></li>
+    <li id="s10"><b>Taipei Travel Geek</b> — Taoyuan Airport MRT: NT$160, 35–39 min, timetables, buses, taxis, in-town check-in, tax refund. Updated 16 Dec 2026.<br><a href="https://www.taipeitravelgeek.com/taoyuan-airport-mrt">https://www.taipeitravelgeek.com/taoyuan-airport-mrt</a></li>
+    <li id="s11"><b>Taipei Travel Geek</b> — Best Night Markets in Taipei: 12 ranked: hours, MRT exits, what to eat, Bib Gourmand stalls, cut-fruit warning. Dec 2026.<br><a href="https://www.taipeitravelgeek.com/best-night-markets-in-taipei">https://www.taipeitravelgeek.com/best-night-markets-in-taipei</a></li>
+    <li id="s12"><b>Taipei Travel Geek</b> — Michelin Star Restaurants in Taipei: all 47 (2026 guide): prices, booking windows, addresses, closed days. Dec 2026.<br><a href="https://www.taipeitravelgeek.com/michelin-star-restaurants-taipei">https://www.taipeitravelgeek.com/michelin-star-restaurants-taipei</a></li>
+    <li id="s13"><b>MICHELIN Guide</b> — Taiwan 2026: 146 Bib Gourmand restaurants (37 in Taipei; 4 new in Taipei including Ching Jiao and Open Smile). 14 Jul 2026.<br><a href="https://guide.michelin.com/tw/en/article/michelin-guide-ceremony/taiwan-2026-bib-gourmand-list">https://guide.michelin.com/tw/en/article/michelin-guide-ceremony/taiwan-2026-bib-gourmand-list</a></li>
+    <li id="s14"><b>MICHELIN Guide</b> — Taipei Bib Gourmand listing (includes Din Tai Fung, Xinyi Road).<br><a href="https://guide.michelin.com/tw/en/taipei-region/taipei/restaurants/bib-gourmand">https://guide.michelin.com/tw/en/taipei-region/taipei/restaurants/bib-gourmand</a></li>
+    <li id="s15"><b>Taipei Escape</b> — Taipei on a budget: honest cost guide 2026 (daily costs, EasyCard NT$100, Airport MRT NT$160, street-food prices, free attractions, no tipping, USD rate). 15 Jun 2026.<br><a href="https://www.taipei-escape.com/guides/taipei-on-a-budget-guide/">https://www.taipei-escape.com/guides/taipei-on-a-budget-guide/</a></li>
+    <li id="s16"><b>Inside Taipei</b> — Best time to visit Taipei: Central Weather Administration 1991–2020 normals (Mar 22.7/16.0°C 157 mm; Apr 26.4/19.3°C 153 mm; 14+ wet days). 28 Oct 2026.<br><a href="https://insidetaipei.com/plan/best-time-to-visit/">https://insidetaipei.com/plan/best-time-to-visit/</a></li>
+    <li id="s17"><b>TripFieldbook</b> — Taipei weather by month (CWA normals table).<br><a href="https://tripfieldbook.com/en/tools/weather/taipei/">https://tripfieldbook.com/en/tools/weather/taipei/</a></li>
+    <li id="s18"><b>Bureau of Consular Affairs (MOFA, Taiwan)</b> — Visa-Exempt Entry: eligible nationals, 90-day and 30-day groups, requirements. Updated 17 Jul 2026.<br><a href="https://www.boca.gov.tw/cp-220-4486-7785a-2.html">https://www.boca.gov.tw/cp-220-4486-7785a-2.html</a></li>
+    <li id="s19"><b>Bureau of Consular Affairs (MOFA)</b> — Visa-exempt country list (Malaysia in the 30-day group).<br><a href="https://www.boca.gov.tw/dl-2281-b265fb7656074c0aadfcae156a91fcff.html">https://www.boca.gov.tw/dl-2281-b265fb7656074c0aadfcae156a91fcff.html</a></li>
+    <li id="s20"><b>Directorate-General of Personnel Administration (Taiwan)</b> — 2027 official work calendar / public holidays.<br><a href="https://www.dgpa.gov.tw/information?pid=13028&uid=353">https://www.dgpa.gov.tw/information?pid=13028&amp;uid=353</a></li>
+    <li id="s21"><b>Taipei Travel</b> — Electricity &amp; Telecommunications: 110 V, 60 Hz, plug types A/B.<br><a href="https://travel.taipei/en/information/electricitycommunication">https://travel.taipei/en/information/electricitycommunication</a></li>
+    <li id="s22"><b>Taipei Travel</b> — useful phone numbers (110 police, 119 fire/ambulance, 112, 0800-011-765 tourism hotline, 0800-024-111 foreigner information).<br><a href="https://travel.taipei/en/information">https://travel.taipei/en/information</a></li>
+    <li id="s23"><b>Nomado Travel</b> — Is Taipei Safe? Safety tips &amp; scams to avoid (pickpocket hotspots, taxi advice). 12 Sep 2026.<br><a href="https://www.nomadotravel.app/en/guides/taipei-safety-tips">https://www.nomadotravel.app/en/guides/taipei-safety-tips</a></li>
+    <li id="s24"><b>Taipei Tourism Guide</b> — Is Taipei Safe for Tourists? Complete safety guide. 19 Jul 2026.<br><a href="https://www.taipeitourism.org/is-taipei-safe-for-tourists/">https://www.taipeitourism.org/is-taipei-safe-for-tourists/</a></li>
+    <li id="s25"><b>Taipei Travel Geek</b> — Best Beef Noodle Soup in Taipei: 14 bowls (Lin Dong Fang, Liu Shandong and others). 30 Nov 2026.<br><a href="https://www.taipeitravelgeek.com/best-beef-noodles-in-taipei">https://www.taipeitravelgeek.com/best-beef-noodles-in-taipei</a></li>
+    <li id="s26"><b>Taiwanderers</b> — Fu Hang Soy Milk: address, opening hours (Tue–Sun 05:30–12:30, closed Mon), queue times. 19 Dec 2026.<br><a href="https://taiwanderers.com/fu-hang-soy-milk-taipei/">https://taiwanderers.com/fu-hang-soy-milk-taipei/</a></li>
+    <li id="s27"><b>Taipei Travel Geek</b> — Best xiaolongbao and dumplings in Taipei (Din Tai Fung Xinyi Road).<br><a href="https://www.taipeitravelgeek.com/best-xiaolongbao-and-dumplings-in-taipei">https://www.taipeitravelgeek.com/best-xiaolongbao-and-dumplings-in-taipei</a></li>
+    <li id="s28"><b>CookInn Taiwan</b> — Xiao Long Bao &amp; Beef Noodles class: Tue/Wed/Thu/Sat 09:30–12:30, NT$2,650 per person.<br><a href="https://cookinn.tw/signature-taiwanese-dumplings-and-noodles-2/">https://cookinn.tw/signature-taiwanese-dumplings-and-noodles-2/</a></li>
+    <li id="s29"><b>CookInn Taiwan</b> — Xiao Long Bao Tea Time: Wed/Fri 14:30–16:30, NT$2,300 per person.<br><a href="https://cookinn.tw/taiwanese-xiaolongbao-tea-time-2/">https://cookinn.tw/taiwanese-xiaolongbao-tea-time-2/</a></li>
+    <li id="s30"><b>Grand View Resort Beitou</b> — Private hot spring room: NT$2,500–3,500, reservation only.<br><a href="https://www.gvrb.com.tw/en/service/%e6%b9%af%e5%b1%8b-2/">https://www.gvrb.com.tw/en/service/%e6%b9%af%e5%b1%8b-2/</a></li>
+    <li id="s31"><b>Kagaya Beitou</b> — 5F private hot spring: for two, up to 90 minutes, extra guests NT$800 each.<br><a href="https://www.kagaya.com.tw/en/spring/5f-private-hot-spring/">https://www.kagaya.com.tw/en/spring/5f-private-hot-spring/</a></li>
+    <li id="s32"><b>Taipei Rapid Transit Corporation</b> — Metro tickets &amp; travel passes: one-day pass NT$150, 24-hour pass NT$180.<br><a href="https://m.metro.taipei/en/ticketinfo.asp">https://m.metro.taipei/en/ticketinfo.asp</a></li>
+    <li id="s33"><b>Yunelo</b> — EasyCard or credit card on the Taipei Metro (from 1 Jul 2026 contactless bank cards/Apple Pay accepted on gates). 20 Nov 2026.<br><a href="https://yunelo.tw/en/guides/easycard-taipei-metro">https://yunelo.tw/en/guides/easycard-taipei-metro</a></li>
+    <li id="s34"><b>TodoList Taiwan</b> — Where to Stay in Taipei 2026: 10 hotels, MRT access, areas. 6 Oct 2026.<br><a href="https://todolist-taiwan.com/en/taipei-where-to-stay-en/">https://todolist-taiwan.com/en/taipei-where-to-stay-en/</a></li>
+    <li id="s35"><b>Axel</b> — Where to stay in Taipei for couples: Zhongshan (mid-range hotels NT$2,500–4,500; Da'an runner-up). 15 Dec 2026.<br><a href="https://helloaxel.com/en/hotels/where-to-stay/taipei/couples">https://helloaxel.com/en/hotels/where-to-stay/taipei/couples</a></li>
+    <li id="s36"><b>Kimchi and Bubble Tea</b> — Where to stay in Taipei: neighbourhood guide for first-time visitors. 13 Dec 2026.<br><a href="https://kimchiandbubbletea.com/posts/where-to-stay-taipei/">https://kimchiandbubbletea.com/posts/where-to-stay-taipei/</a></li>
+    <li id="s37"><b>The 50 (Asia's 50 Best Bars 2026)</b> — Bar Mood #82, The Public House #92, To Infinity &amp; Beyond #35.<br><a href="https://www.the50.com/bars/best-in-asia/list/1-50">https://www.the50.com/bars/best-in-asia/list/1-50</a></li>
+    <li id="s38"><b>50 Best Discovery</b> — Indulge Experimental Bistro, Taipei (Aki Wang; Taiwanese tea liqueurs).<br><a href="https://www.theworlds50best.com/discovery/Establishments/Taiwan/Taipei/Indulge-Experimental-Bistro.html">https://www.theworlds50best.com/discovery/Establishments/Taiwan/Taipei/Indulge-Experimental-Bistro.html</a></li>
+    <li id="s39"><b>Gohub</b> — Best eSIM for Taiwan 2026: five providers compared, prices. 28 Nov 2026.<br><a href="https://gohub.com/blog/best-esim-for-taiwan">https://gohub.com/blog/best-esim-for-taiwan</a></li>
+    <li id="s40"><b>eSimply</b> — Taiwan eSIM unlimited data plans 2026: 3 days US$10.95 to 30 days US$67.95. 16 Nov 2026.<br><a href="https://www.esimply.co/esim-taiwan-unlimited-data/">https://www.esimply.co/esim-taiwan-unlimited-data/</a></li>
+    <li id="s41"><b>Wise</b> — MYR to TWD historical rate: mid-market RM1 ≈ NT$7.93 (7-day average 7.91), Dec 2026. We use 7.90.<br><a href="https://wise.com/us/currency-converter/myr-to-twd-rate/history">https://wise.com/us/currency-converter/myr-to-twd-rate/history</a></li>
+    <li id="s42"><b>Shu-Feng Navigation (順風航業)</b> — Tamsui ⇄ Bali ferry fares: adult NT$40, concession NT$20; sailings every 10–15 min weekdays.<br><a href="http://www.shuf168.com.tw/price01.php">http://www.shuf168.com.tw/price01.php</a></li>
+    <li id="s43"><b>Open Data Taiwan (TDX)</b> — Bali Wharf–Tamsui Wharf ferry timetable &amp; fares: NT$40, 07:00–20:00, every 15–30 min.<br><a href="https://www.opendata.vip/en/tdx/ferry/NewTaipei/ShuFeng102">https://www.opendata.vip/en/tdx/ferry/NewTaipei/ShuFeng102</a></li>
+    <li id="s44"><b>Taiwan Railway timetable &amp; fares</b> — Taipei → Keelung: local train NT$62, 38–45 min.<br><a href="https://timetables.tw/en/routes/1000/0900">https://timetables.tw/en/routes/1000/0900</a></li>
+    <li id="s45"><b>Taipei Tourism Guide</b> — Where to stay in Taipei: best neighbourhoods and hotels (Xinyi, Ximending, Da'an). 19 Apr 2026.<br><a href="https://www.taipeitourism.org/where-to-stay-in-taipei/">https://www.taipeitourism.org/where-to-stay-in-taipei/</a></li>
+    <li id="s46"><b>The Taiwan Table</b> — Some of the best beef noodle soup in Taipei: Menqian Yin Wei (Ximending), Liu Shandong. Nov 2026.<br><a href="https://taiwantable.com/articles/best-beef-noodle-soup">https://taiwantable.com/articles/best-beef-noodle-soup</a></li>
+  </ol>
+
+  <p class="fine">A note on how to read this: <b>facts and prices</b> (tickets, fares, opening hours, visa rules) come from official operators or government pages wherever possible; the rest come from independent guides dated September–December 2026. <b>Hotel rates and daily food budgets are estimates</b> we converted to RM — check live prices for 27 Mar – 4 Apr 2027 before booking. Photos are from Wikimedia Commons; credits in the footer.</p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <p class="foot__title"><span lang="zh-Hant">台北</span> · 27.03 → 04.04.2027</p>
+    <p class="foot__line"><b>Spline build</b> — engine lab: <a href="../">three.js</a> · <a href="../babylon/">Babylon.js</a> · <a href="../playcanvas/">PlayCanvas</a> · <a href="../spline/">Spline</a></p>
+    <p class="foot__line">Full written plan: <a href="../TRAVEL/taipei/README.md">TRAVEL/taipei</a> · <a href="../TRAVEL/taipei/sources/bibliography.md">bibliography</a>. Prices in RM at RM1 ≈ NT$7.90 (Dec 2026). Sources checked 25 Dec 2026 — re-verify before booking.</p>
+
+    <details class="credits">
+      <summary>Photo credits (Wikimedia Commons)</summary>
+      <ul>
+        <li><b>Taipei 101 from Elephant Mountain</b> · Sinsyuan · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20260927_(cropped).jpg">source</a></li>
+        <li><b>Ningxia Night Market</b> · 迷惘的人生 · CC BY-SA 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Ningxia_Night_Market_20250520.jpg">source</a></li>
+        <li><b>Longshan Temple</b> · Supanut Arunoprayote · CC BY 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Bangka_Lungshan_Temple_07.23.jpg">source</a></li>
+        <li><b>Chiang Kai-shek Memorial Hall</b> · AngMoKio · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg">source</a></li>
+        <li><b>Dihua Street</b> · Supanut Arunoprayote · CC BY 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Buildings_along_Dihua_Street_07.23_(6).jpg">source</a></li>
+        <li><b>Yehliu Geopark</b> · Balon Greyjoy · CC0 · <a href="https://commons.wikimedia.org/wiki/File:20190415_Yehliu_geopark_rock_formations-1.jpg">source</a></li>
+        <li><b>Shifen Old Street</b> · AMN47 · CC BY 3.0 · <a href="https://commons.wikimedia.org/wiki/File:TRA_DRC1027_on_Shifen_Old_Street_20101024.jpg">source</a></li>
+        <li><b>A-Mei Tea House, Jiufen</b> · lumoplank · CC0 · <a href="https://commons.wikimedia.org/wiki/File:A-mei_Tea_House.jpg">source</a></li>
+        <li><b>National Palace Museum</b> · Peellden · CC BY 3.0 · <a href="https://commons.wikimedia.org/wiki/File:NationalPalace_MuseumFrontView.jpg">source</a></li>
+        <li><b>Zhuzihu calla lilies</b> · lienyuan lee · CC BY 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Zhuzihu_Calla_Lily_Gardens_%E7%AB%B9%E5%AD%90%E6%B9%96%E6%B5%B7%E8%8A%8B%E7%94%B0_-_panoramio.jpg">source</a></li>
+        <li><b>Shilin Night Market</b> · Wikimedia Commons · Public domain · <a href="https://commons.wikimedia.org/wiki/File:Shilin_night_market_alley_2.jpg">source</a></li>
+        <li><b>Maokong Gondola</b> · Taipei Travel · Attribution · <a href="https://commons.wikimedia.org/wiki/File:Maokong_Gondola_20210817.jpg">source</a></li>
+        <li><b>Taipei skyline</b> · 毛貓大少爺 · CC BY-SA 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Taipei_Skyline_2022.06.29.jpg">source</a></li>
+        <li><b>Raohe Street Night Market</b> · Ken Marshall · CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:East_Entrance_of_Raohe_Street_Night_Market_20170530_night.jpg">source</a></li>
+        <li><b>Xiaolongbao</b> · FASTILY · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Xiaolongbao_1_2017-02-22.jpg">source</a></li>
+        <li><b>Taiwanese beef noodle soup</b> · Jjj84206 · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Taiwanese_Beef_Noodle_Soup.jpg">source</a></li>
+        <li><b>Beitou Thermal Valley</b> · Taipei Travel · Attribution · <a href="https://commons.wikimedia.org/wiki/File:Beitou_Hell_Valley_20220623_01.jpg">source</a></li>
+        <li><b>Tamsui Old Street</b> · susan curry · CC BY 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Tamsui_%E6%B7%A1%E6%B0%B4%E8%80%81%E8%A1%97_-_panoramio_(45).jpg">source</a></li>
+        <li><b>Keelung Miaokou Night Market</b> · Office of the President (Taiwan) · CC BY 4.0 · <a href="https://commons.wikimedia.org/wiki/File:2026.03.27_Keelung_Miaokou_Night_Market.jpg">source</a></li>
+        <li><b>Taipei Metro</b> · Subscriptshoe9 · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:TRTC381_in_Beitou_Station.JPG">source</a></li>
+        <li><b>Taipei Main Station</b> · Bigmorr · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Taipei_Main_Station_and_Zhongxiao_West_Road_20260928.jpg">source</a></li>
+        <li><b>Youtiao</b> · Popo le Chien · CC0 · <a href="https://commons.wikimedia.org/wiki/File:Youtiao.jpg">source</a></li>
+        <li><b>Beitou Hot Spring Museum</b> · Wing1990hk · CC BY 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Beitou_Hotspring_Museum_2015.jpg">source</a></li>
+        <li><b>Ximending Red House</b> · Art PH Chen · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:%E7%B4%85%E6%A8%93%E5%A4%9C%E8%89%B2.jpg">source</a></li>
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<button class="totop" id="totop" aria-label="Back to top" type="button">↑</button>
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="../shared/worldkit.js" defer></script>
+<script src="../app.js" defer></script>
+<script src="world.js" defer></script>
+</body>
+</html>
