@@ -4,6 +4,9 @@
 
   var root = document.documentElement;
   var motionOn = function () { return !root.classList.contains("no-motion"); };
+  var Loader = window.Loader || { set: function () {} };
+  Loader.set(16, "reading the plan…");
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { Loader.set(28, "setting the type…"); });
 
   /* ── currency: RM1 ≈ NT$7.90 (Wise, Dec 2026 — source 41) ── */
   var RATE = 7.9;
@@ -24,7 +27,7 @@
       if (on) root.classList.add("no-motion"); else root.classList.remove("no-motion");
       try { localStorage.setItem("taipei2027.motion", on ? "off" : "on"); } catch (e) {}
       paintMotionBtn();
-      if (!on && window.__taipeiHeroGl) window.__taipeiHeroGl.start();
+      if (!on && window.__taipeiWorld) window.__taipeiWorld.start();
     });
   }
   paintMotionBtn();
@@ -124,6 +127,27 @@
     revealEls.forEach(function (el) { el.classList.add("in"); });
     hotspots.forEach(function (el) { el.classList.add("in"); });
   }
+  /* safety net: anything that passes through the viewport gets revealed,
+     even if the observer missed it during a fast scroll */
+  var furthest = 0;
+  var sweepReveals = function () {
+    var vh = window.innerHeight;
+    var y = window.scrollY;
+    if (y + vh > furthest) furthest = y + vh;
+    revealEls.forEach(function (el) {
+      if (el.classList.contains("in")) return;
+      var r = el.getBoundingClientRect();
+      var absTop = r.top + y;
+      if (absTop < furthest - vh * 0.02) el.classList.add("in");
+    });
+  };
+  var sweepQueued = false;
+  window.addEventListener("scroll", function () {
+    if (sweepQueued) return;
+    sweepQueued = true;
+    requestAnimationFrame(function () { sweepQueued = false; sweepReveals(); });
+  }, { passive: true });
+  setTimeout(sweepReveals, 500);
 
   /* ── 5. chip nav active state ── */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.chipbar a[href^="#"]'));
@@ -290,6 +314,8 @@
       morph(totalRMEl, currentTotal, total, rm);
     }
     currentTotal = total;
+    window.__lastTier = { key: key, label: t.label, items: t.items };
+    try { window.dispatchEvent(new CustomEvent("taipei:tier", { detail: window.__lastTier })); } catch (e) {}
     table.classList.remove("swap");
     void table.offsetWidth;
     table.classList.add("swap");
@@ -355,4 +381,5 @@
 
   /* ── 11. initial budget render ── */
   paintTier("mid", false);
+  Loader.set(24, "counting the days…");
 })();
