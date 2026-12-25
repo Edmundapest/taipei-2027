@@ -1,13 +1,32 @@
-// Taipei 2027 — interactions, visuals, and a little motion.
+// Taipei 2027 — interactions, visuals, and motion.
 (function () {
   "use strict";
 
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root = document.documentElement;
+  var motionOn = function () { return !root.classList.contains("no-motion"); };
 
-  /* ── currency: RM1 ≈ NT$7.90 (Wise, Dec 2026 — see source 41) ── */
+  /* ── currency: RM1 ≈ NT$7.90 (Wise, Dec 2026 — source 41) ── */
   var RATE = 7.9;
   var rm = function (ntd) { return "RM" + Math.round(ntd / RATE).toLocaleString("en-MY"); };
-  var ntd = function (n) { return "NT$" + n.toLocaleString("en-US"); };
+
+  /* ── 0. motion toggle ── */
+  var motionBtn = document.getElementById("motionToggle");
+  var paintMotionBtn = function () {
+    if (!motionBtn) return;
+    var on = motionOn();
+    motionBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    motionBtn.textContent = on ? "✦ Motion on" : "✦ Motion off";
+    motionBtn.title = on ? "Turn animations off" : "Turn animations on";
+  };
+  if (motionBtn) {
+    motionBtn.addEventListener("click", function () {
+      var on = motionOn();
+      if (on) root.classList.add("no-motion"); else root.classList.remove("no-motion");
+      try { localStorage.setItem("taipei2027.motion", on ? "off" : "on"); } catch (e) {}
+      paintMotionBtn();
+    });
+  }
+  paintMotionBtn();
 
   /* ── 1. scroll progress bar + back to top ── */
   var bar = document.getElementById("progress");
@@ -22,13 +41,15 @@
   window.addEventListener("scroll", updateScroll, { passive: true });
   updateScroll();
   if (totop) totop.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: motionOn() ? "smooth" : "auto" });
   });
 
-  /* ── 2. countdown to landing ── */
+  /* ── 2. countdown to landing, ticking every second ── */
   var arrival = new Date("2027-03-27T14:10:00+08:00");
   var departure = new Date("2027-04-04T15:10:00+08:00");
   var cd = document.getElementById("countdown");
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  var lastSecond = -1;
   var renderCount = function () {
     if (!cd) return;
     var now = new Date();
@@ -38,12 +59,19 @@
     }
     var ms = arrival - now;
     var d = Math.floor(ms / 86400000);
-    var hrs = Math.floor((ms % 86400000) / 3600000);
-    var mins = Math.floor((ms % 3600000) / 60000);
-    cd.textContent = d + " days " + hrs + "h " + mins + "m until touchdown — 台北";
+    var h = Math.floor((ms % 86400000) / 3600000);
+    var m = Math.floor((ms % 3600000) / 60000);
+    var s = Math.floor((ms % 60000) / 1000);
+    cd.textContent = d + "d " + pad(h) + "h " + pad(m) + "m " + pad(s) + "s until touchdown — 台北";
+    if (s !== lastSecond) {
+      lastSecond = s;
+      cd.classList.remove("tick");
+      void cd.offsetWidth;
+      cd.classList.add("tick");
+    }
   };
   renderCount();
-  setInterval(renderCount, 20000);
+  setInterval(renderCount, 1000);
 
   /* ── 3. section icons (line glyphs) ── */
   var icons = {
@@ -62,15 +90,16 @@
     el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icons[el.getAttribute("data-ic")] || "") + "</svg>";
   });
 
-  /* ── 4. reveal on scroll + count-up ── */
+  /* ── 4. reveal-on-scroll (also runs in no-motion mode so content is always shown) ── */
+  document.querySelectorAll(".sec-head").forEach(function (h) { h.classList.add("reveal"); });
   var revealEls = document.querySelectorAll(".reveal");
   var hotspots = document.querySelectorAll(".route, .hotels li");
-  if ("IntersectionObserver" in window && !reduce) {
+  if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
     revealEls.forEach(function (el) { io.observe(el); });
     hotspots.forEach(function (el) { io.observe(el); });
 
@@ -79,6 +108,7 @@
         if (!e.isIntersecting) return;
         var el = e.target, target = parseInt(el.getAttribute("data-count"), 10);
         countIO.unobserve(el);
+        if (!motionOn()) { el.textContent = target; return; }
         var start = performance.now(), dur = 900;
         var step = function (t) {
           var p = Math.min((t - start) / dur, 1);
@@ -120,8 +150,8 @@
   var prev = document.getElementById("stripPrev");
   var next = document.getElementById("stripNext");
   if (strip) {
-    if (prev) prev.addEventListener("click", function () { strip.scrollBy({ left: -step, behavior: reduce ? "auto" : "smooth" }); });
-    if (next) next.addEventListener("click", function () { strip.scrollBy({ left: step, behavior: reduce ? "auto" : "smooth" }); });
+    if (prev) prev.addEventListener("click", function () { strip.scrollBy({ left: -step, behavior: motionOn() ? "smooth" : "auto" }); });
+    if (next) next.addEventListener("click", function () { strip.scrollBy({ left: step, behavior: motionOn() ? "smooth" : "auto" }); });
     if ("IntersectionObserver" in window) {
       var dayIO = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
@@ -130,7 +160,7 @@
           if (!card) return;
           var l = card.offsetLeft - strip.offsetLeft;
           if (l < strip.scrollLeft || l + card.offsetWidth > strip.scrollLeft + strip.clientWidth) {
-            strip.scrollTo({ left: Math.max(0, l - 16), behavior: reduce ? "auto" : "smooth" });
+            strip.scrollTo({ left: Math.max(0, l - 16), behavior: motionOn() ? "smooth" : "auto" });
           }
         });
       }, { rootMargin: "-40% 0px -55% 0px" });
@@ -138,26 +168,34 @@
     }
   }
 
-  /* ── 7. subtle parallax inside day photo frames ── */
-  if (!reduce) {
-    var mediaImgs = Array.prototype.slice.call(document.querySelectorAll(".day__media > img"));
-    var ticking = false;
-    var parallax = function () {
-      ticking = false;
-      var vh = window.innerHeight;
-      mediaImgs.forEach(function (img) {
-        var fig = img.parentElement.getBoundingClientRect();
-        if (fig.bottom < -80 || fig.top > vh + 80) return;
-        var mid = (fig.top + fig.height / 2 - vh / 2) / vh;
-        img.style.setProperty("--py", (mid * -7).toFixed(2) + "%");
-      });
-    };
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
-    }, { passive: true });
-    window.addEventListener("resize", parallax);
-    parallax();
-  }
+  /* ── 7. hero + day-photo parallax ── */
+  var heroCopy = document.querySelector(".hero__copy");
+  var mediaImgs = Array.prototype.slice.call(document.querySelectorAll(".day__media > img"));
+  var ticking = false;
+  var parallax = function () {
+    ticking = false;
+    var vh = window.innerHeight;
+    if (!motionOn()) {
+      if (heroCopy) heroCopy.style.removeProperty("--hy");
+      mediaImgs.forEach(function (img) { img.style.removeProperty("--py"); });
+      return;
+    }
+    if (heroCopy) {
+      var sy = Math.min(window.scrollY, vh);
+      heroCopy.style.setProperty("--hy", (sy * 0.16).toFixed(1) + "px");
+    }
+    mediaImgs.forEach(function (img) {
+      var fig = img.parentElement.getBoundingClientRect();
+      if (fig.bottom < -80 || fig.top > vh + 80) return;
+      var mid = (fig.top + fig.height / 2 - vh / 2) / vh;
+      img.style.setProperty("--py", (mid * -7).toFixed(2) + "%");
+    });
+  };
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(parallax); }
+  }, { passive: true });
+  window.addEventListener("resize", parallax);
+  parallax();
 
   /* ── 8. itemised budget, three tiers, exact arithmetic ── */
   var TIERS = {
@@ -209,7 +247,7 @@
   var table = document.getElementById("budgetTable");
   var currentTotal = 0;
   var morph = function (el, from, to, fmt) {
-    if (reduce || from === to) { el.textContent = fmt(to); return; }
+    if (!motionOn() || from === to) { el.textContent = fmt(to); return; }
     var start = performance.now(), dur = 500;
     var step = function (t) {
       var p = Math.min((t - start) / dur, 1);
@@ -251,11 +289,9 @@
       morph(totalRMEl, currentTotal, total, rm);
     }
     currentTotal = total;
-    if (!reduce) {
-      table.classList.remove("swap");
-      void table.offsetWidth;
-      table.classList.add("swap");
-    }
+    table.classList.remove("swap");
+    void table.offsetWidth;
+    table.classList.add("swap");
   };
   tierBtns.forEach(function (b) {
     b.addEventListener("click", function () { paintTier(b.getAttribute("data-tier"), true); });
@@ -271,18 +307,39 @@
     });
   }
 
-  /* ── 10. booking checklist with progress ── */
+  /* ── 10. booking checklist, progress bar, confetti ── */
   var boxes = Array.prototype.slice.call(document.querySelectorAll("#checklist input[type=checkbox]"));
   var KEY = "taipei2027.bookings.v2";
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
   var fill = document.getElementById("checkFill");
   var countEl = document.getElementById("checkCount");
+  var confettiDone = false;
+  var confetti = function () {
+    if (!motionOn()) return;
+    var wrap = document.createElement("div");
+    wrap.className = "confetti";
+    wrap.setAttribute("aria-hidden", "true");
+    var colors = ["#E3BC4B", "#C6472B", "#3F6B52", "#DEE5DC", "#E3BC4B"];
+    for (var i = 0; i < 70; i++) {
+      var s = document.createElement("span");
+      s.style.left = (Math.random() * 100).toFixed(1) + "%";
+      s.style.background = colors[i % colors.length];
+      s.style.setProperty("--dur", (2.1 + Math.random() * 1.6).toFixed(2) + "s");
+      s.style.setProperty("--delay", (Math.random() * 0.5).toFixed(2) + "s");
+      s.style.setProperty("--rot", Math.round(360 + Math.random() * 720) + "deg");
+      wrap.appendChild(s);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function () { wrap.remove(); }, 4600);
+  };
   var paintCheck = function () {
     var done = boxes.filter(function (b) { return b.checked; }).length;
     var pct = boxes.length ? (done / boxes.length) * 100 : 0;
     if (fill) fill.style.width = pct + "%";
     if (countEl) countEl.textContent = done + " of " + boxes.length + " booked" + (done === boxes.length ? " — you're set 🎉" : "");
+    if (done === boxes.length && !confettiDone) { confettiDone = true; confetti(); }
+    if (done < boxes.length) confettiDone = false;
   };
   boxes.forEach(function (box) {
     var key = box.getAttribute("data-key");

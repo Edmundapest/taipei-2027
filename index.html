@@ -9,6 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>
+  /* Motion is ON by default; only an explicit "off" (saved by the toggle) turns it off. */
+  (function () {
+    try {
+      if (localStorage.getItem("taipei2027.motion") === "off") document.documentElement.classList.add("no-motion");
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 
@@ -17,6 +25,10 @@
 
 <!-- ───────────── HERO ───────────── -->
 <header class="hero" id="top">
+  <div class="hero__rain" aria-hidden="true"></div>
+  <span class="hero__lantern" style="--x:72%;--y:18%;--d:0s" aria-hidden="true"></span>
+  <span class="hero__lantern" style="--x:88%;--y:42%;--d:1.6s" aria-hidden="true"></span>
+  <span class="hero__lantern" style="--x:54%;--y:64%;--d:3.1s" aria-hidden="true"></span>
   <div class="hero__copy">
     <p class="hero__kicker">A trip for two · from Malaysia 🇲🇾</p>
     <h1 class="hero__city" lang="zh-Hant">台北</h1>
@@ -54,6 +66,7 @@
   <a href="#know"><i data-ic="info"></i>Know</a>
   <a href="#book"><i data-ic="check"></i>Book</a>
   <a href="#sources"><i data-ic="link"></i>Sources</a>
+  <button class="motion-btn" id="motionToggle" type="button" aria-pressed="true">✦ Motion on</button>
 </nav>
 
 <main>
