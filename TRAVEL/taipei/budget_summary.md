@@ -1,6 +1,6 @@
 # Budget — Taipei, 27 Mar – 4 Apr 2027 (2 people, 8 nights)
 
-**Assumed tier:** comfortable mid-range foodie couple — a mid-range hotel in Zhongshan, mostly street food and local restaurants, one Michelin-starred anniversary dinner, public transport plus a few taxis. All prices in **NT$ (TWD)**; USD/EUR at 1 USD ≈ 31.7 TWD, 1 EUR ≈ 35–37 TWD (mid-2026 reference, verify before travel). **Prices as of December 2026 — expect ±10–15%.**
+**Assumed tier:** comfortable mid-range foodie couple — a mid-range hotel in Zhongshan, mostly street food and local restaurants, one Michelin-starred anniversary dinner, public transport plus a few taxis. All prices in **NT$ (TWD)**; **MYR at RM1 ≈ NT$7.90** (Dec 2026), USD at 1 USD ≈ 31.7 TWD. **Prices as of December 2026 — expect ±10–15%.**
 
 No tipping in Taiwan. Restaurants that add service charge put **10%** on the bill.
 
@@ -20,7 +20,15 @@ No tipping in Taiwan. Restaurants that add service charge put **10%** on the bil
 | **Buffer / emergency** | 6,000 | 10,000 | ~10% contingency |
 | **Total (couple)** | **~68,000** | **~95,000** | |
 
-**Bottom line for two: roughly NT$70,000–100,000 (≈ US$2,200–3,150 / €1,900–2,700),** with the middle of that range being a comfortable, well-fed trip with one two-star dinner. Add ~NT$10,000 if you choose the three-star dinner.
+**In ringgit (RM1 ≈ NT$7.90, Dec 2026):**
+
+| Tier | NT$ | ≈ MYR |
+|---|---|---|
+| Value | 66,600 | **RM 8,430** |
+| Recommended | 105,200 | **RM 13,320** |
+| Comfort | 176,000 | **RM 22,280** |
+
+**Bottom line for two: roughly NT$70,000–100,000 (≈ RM8,900–12,700 / US$2,200–3,150),** with the middle of that range being a comfortable, well-fed trip with one two-star dinner. Add ~NT$10,000 (≈ RM1,270) if you choose the three-star dinner.
 
 **Per person per day (excluding hotel & big dinner):** ~NT$1,700–2,400 — Taipei is one of Asia's best-value food cities: night-market dinner NT$200–300 pp, MRT ride NT$20–65, temple entry free.
 

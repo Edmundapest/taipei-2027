@@ -67,6 +67,18 @@ All sources accessed **25 December 2026** (research run date). Prices and openin
 - *Taipei on a budget — 4 days under NT$2,500 per day* — Taipei Escape, 15 Jun 2026: https://www.taipei-escape.com/itineraries/taipei-on-a-budget/
 - Currency reference rates (mid-2026, 1 USD ≈ 31.7 TWD; 1 EUR ≈ 35–37 TWD): Taipei Escape budget guide above.
 
+## Malaysia-specific
+- Bureau of Consular Affairs (MOFA) — visa-exempt entry list (30-day visa-free for Malaysia among the 30-day group; 90-day list separately): https://www.boca.gov.tw/cp-220-4486-7785a-2.html and https://www.boca.gov.tw/dl-2281-b265fb7656074c0aadfcae156a91fcff.html
+- Tourism Administration — Muslim-friendly restaurants and accommodation list (certified: Chang's Halal Beef Noodle Shop, Lao Chang Muslim Beef Noodle, Kunming Halal Restaurant, Abu Du, Taj Indian, Custo Pizza; certification body 中國回教協會): https://www.tad.gov.tw/m1.aspx?sNo=0020118
+- Taipei Travel — Halal Travel Guide (Grand Mosque address; prayer rooms at Taipei Station, TWTC Hall 1, TICC): https://travel.taipei/en/must-visit/halal
+- *Halal Food in Taipei: 24 Certified Places by District* — StaySafar, updated 22 Dec 2026: https://www.staysafar.com/en/guides/halal-food-taipei
+- Tourism Administration — Muslim-friendly environment / prayer room & wudu facilities: https://eng.taiwan.net.tw/m1.aspx?sNo=0022187
+- KKday — *Mosques in Taiwan and Where to Find Prayer Rooms* (Taoyuan Airport T1 Gate B3, T2): https://www.kkday.com/en/blog/54957/asia-taiwan-mosques-and-where-to-find-prayer-rooms
+- Exchange rate: MYR/TWD ≈ 7.9 (Wise historical rates, Dec 2026): https://wise.com/us/currency-converter/myr-to-twd-rate/history
+
+## Photos
+- All photographs are from **Wikimedia Commons**, CC-licensed or public domain; full attribution (author, licence, source link) is listed in the website footer and in `credits.json`.
+
 ## Notes on confidence
 - **Fares and tickets** (Airport MRT NT$160, Taipei 101 NT$800 from 18 Jan 2027, NPM NT$350, Maokong NT$180, Yehliu NT$120, Jiufen buses) come from operator or up-to-date guide pages dated Sep–Dec 2026. Some older pages still list the Airport MRT at NT$150; NT$160 is the current figure.
 - **Restaurant prices** are per person, before the 10% service charge, as published by Taipei Travel Geek (checked Dec 2026) and restaurant booking pages; seasonal menus change.
