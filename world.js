@@ -30,11 +30,13 @@
   var orbit = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dragging: false, lx: 0, ly: 0, moved: 0 };
   var raycaster, ndc, hovered = -1, lastChapterKey = "";
   var barsTarget = [8, 6, 5, 4, 3, 2, 1, 1];
+  var framing = { x: 0.42, y: 0 };
+  var chapterEls = [], chapterLabelEl = null;
 
   /* ── waypoints ─────────────────────────────────────────────── */
 
   var WAYPOINTS = {
-    hero:     { pos: [-6, 30, 104], look: [-17, 40, 0],   top: 0x040A08, bot: 0x0E2A24, fog: 0x07120F, rain: 0.5,  glow: 0xE3BC4B, density: 0.0042 },
+    hero:     { pos: [-6, 30, 104], look: [0, 40, 0],   top: 0x040A08, bot: 0x0E2A24, fog: 0x07120F, rain: 0.5,  glow: 0xE3BC4B, density: 0.0042 },
     overview: { pos: [-58, 46, 70],  look: [0, 34, 0],   top: 0x05100D, bot: 0x123A2F, fog: 0x081510, rain: 0.3,  glow: 0xE3BC4B, density: 0.0040 },
     eat:      { pos: [36, 14, 54],   look: [27, 11, 26], top: 0x0C0A06, bot: 0x3A2410, fog: 0x1A120B, rain: 0.2,  glow: 0xFFB347, density: 0.0052 },
     malaysia: { pos: [-56, 46, 66],  look: [0, 30, 0],   top: 0x060B12, bot: 0x123048, fog: 0x0A1520, rain: 0.45, glow: 0x7FB7D9, density: 0.0040 },
@@ -770,18 +772,31 @@
       }
     });
 
-    /* chapter tracking: whatever sits under the centre of the viewport wins */
+    /* chapter tracking: the last [data-chapter] block whose top has passed the probe line */
+    chapterEls = Array.prototype.slice.call(document.querySelectorAll("[data-chapter]"));
+    chapterLabelEl = document.getElementById("chapterLabel");
     var lastCheck = 0;
+    var probeChapter = function () {
+      var probe = window.innerHeight * 0.42;
+      var found = chapterEls[0];
+      for (var i = 0; i < chapterEls.length; i++) {
+        var r = chapterEls[i].getBoundingClientRect();
+        if (r.top <= probe) found = chapterEls[i];
+        else if (r.bottom > probe && r.top < probe) found = chapterEls[i];
+      }
+      if (found) setChapter(found);
+    };
     window.addEventListener("scroll", function () {
       var now = performance.now();
-      if (now - lastCheck < 90) return;
+      if (now - lastCheck < 80) return;
       lastCheck = now;
-      var stack = document.elementsFromPoint ? document.elementsFromPoint(window.innerWidth * 0.5, window.innerHeight * 0.44) : [];
-      for (var i = 0; i < stack.length; i++) {
-        var host = stack[i].closest ? stack[i].closest("[data-chapter]") : null;
-        if (host) { setChapter(host); break; }
-      }
+      probeChapter();
     }, { passive: true });
+    window.addEventListener("resize", function () {
+      chapterEls = Array.prototype.slice.call(document.querySelectorAll("[data-chapter]"));
+      probeChapter();
+    });
+    probeChapter();
   }
 
   function setChapter(el) {
@@ -803,6 +818,18 @@
     tgt.top.set(wp.top); tgt.bot.set(wp.bot); tgt.fog.set(wp.fog); tgt.glow.set(wp.glow);
     tgt.rain = wp.rain; tgt.density = wp.density;
     root.setAttribute("data-world-chapter", ch || "");
+    if (chapterLabelEl) {
+      var lab = "";
+      if (ch === "day") {
+        var h3 = el.querySelector("h3");
+        lab = "Day " + el.getAttribute("data-day") + " · " + (h3 ? h3.textContent.trim() : "");
+      } else {
+        var h2 = el.querySelector(".sec-head h2");
+        lab = h2 && h2.lastChild ? String(h2.lastChild.textContent).trim() : "";
+        if (!lab) lab = el.id === "top" ? "Start · 台北" : "";
+      }
+      if (lab) chapterLabelEl.textContent = lab;
+    }
   }
 
   /* ── resize ────────────────────────────────────────────────── */
@@ -817,6 +844,10 @@
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     if (lanternUni) lanternUni.uPixelRatio.value = dpr;
+    /* keep the 3D subject in the open space beside the reading column */
+    if (W >= 1000) { framing.x = 0.42; framing.y = 0; }
+    else if (W >= 720) { framing.x = 0.3; framing.y = -0.04; }
+    else { framing.x = 0.0; framing.y = -0.14; }
   }
 
   /* ── frame loop ────────────────────────────────────────────── */
@@ -842,7 +873,24 @@
     var px = pointer.x * 5 + orbit.yaw * 34;
     var py = -pointer.y * 3 + orbit.pitch * 18;
     camera.position.set(curPos.x + px, curPos.y + py + Math.sin(t * 0.5) * 0.35, curPos.z + Math.abs(orbit.yaw) * 6);
-    camera.lookAt(curLook.x + pointer.x * 2.2, curLook.y - pointer.y * 1.4, curLook.z);
+
+    /* frame the subject in the open space beside the reading column */
+    var dx = curLook.x - curPos.x, dy = curLook.y - curPos.y, dz = curLook.z - curPos.z;
+    var dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    var fX = dx / dist, fY = dy / dist, fZ = dz / dist;
+    var rX = -fZ, rZ = fX;
+    var rl = Math.sqrt(rX * rX + rZ * rZ) || 1;
+    rX /= rl; rZ /= rl;
+    var uX = -rZ * fY, uY = rZ * fX - rX * fZ, uZ = rX * fY;
+    var halfH = Math.tan(camera.fov * Math.PI / 360) * dist;
+    var halfW = halfH * camera.aspect;
+    var shiftX = framing.x * halfW + pointer.x * 2.2;
+    var shiftY = framing.y * halfH - pointer.y * 1.4;
+    camera.lookAt(
+      curLook.x - rX * shiftX + uX * shiftY,
+      curLook.y - 0 * shiftX + uY * shiftY,
+      curLook.z - rZ * shiftX + uZ * shiftY
+    );
 
     /* mood lerp */
     var mk = 1 - Math.exp(-dt * 1.5);

@@ -15,6 +15,7 @@
   (function () {
     try {
       if (localStorage.getItem("taipei2027.motion") === "off") document.documentElement.classList.add("no-motion");
+      if (localStorage.getItem("taipei2027.focus") === "on") document.documentElement.classList.add("read-mode");
     } catch (e) {}
   })();
 </script>
@@ -110,6 +111,8 @@ window.Loader = (function () {
   <a href="#know"><i data-ic="info"></i>Know</a>
   <a href="#book"><i data-ic="check"></i>Book</a>
   <a href="#sources"><i data-ic="link"></i>Sources</a>
+  <span class="chipbar__chapter" id="chapterLabel" aria-live="polite"></span>
+  <button class="motion-btn motion-btn--focus" id="readToggle" type="button" aria-pressed="false" title="Dim the world for easier reading">◐ Focus</button>
   <button class="motion-btn" id="motionToggle" type="button" aria-pressed="true">✦ Motion on</button>
 </nav>
 

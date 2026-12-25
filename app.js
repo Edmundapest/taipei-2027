@@ -32,6 +32,24 @@
   }
   paintMotionBtn();
 
+  /* ── focus mode: dims + blurs the 3D world for easier reading ── */
+  var readBtn = document.getElementById("readToggle");
+  var paintReadBtn = function () {
+    if (!readBtn) return;
+    var on = root.classList.contains("read-mode");
+    readBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    readBtn.textContent = on ? "◐ Focus on" : "◐ Focus";
+    readBtn.title = on ? "Show the world at full strength" : "Dim the world for easier reading";
+  };
+  paintReadBtn();
+  if (readBtn) {
+    readBtn.addEventListener("click", function () {
+      root.classList.toggle("read-mode");
+      try { localStorage.setItem("taipei2027.focus", root.classList.contains("read-mode") ? "on" : "off"); } catch (e) {}
+      paintReadBtn();
+    });
+  }
+
   /* ── 1. scroll progress bar + back to top ── */
   var bar = document.getElementById("progress");
   var totop = document.getElementById("totop");
@@ -153,12 +171,19 @@
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.chipbar a[href^="#"]'));
   var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
   if ("IntersectionObserver" in window && sections.length) {
+    var chapterLabel = document.getElementById("chapterLabel");
     var setActive = function (id) {
       navLinks.forEach(function (a) {
         var on = a.getAttribute("href") === "#" + id;
         a.classList.toggle("is-active", on);
         if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
       });
+      if (chapterLabel && id !== "plan") {
+        var sec = document.getElementById(id);
+        var head = sec && sec.querySelector(".sec-head h2");
+        var txt = head && head.lastChild ? String(head.lastChild.textContent).trim() : "";
+        if (txt) chapterLabel.textContent = txt;
+      }
     };
     var seen = {};
     var secIO = new IntersectionObserver(function (entries) {
