@@ -24,6 +24,7 @@
       if (on) root.classList.add("no-motion"); else root.classList.remove("no-motion");
       try { localStorage.setItem("taipei2027.motion", on ? "off" : "on"); } catch (e) {}
       paintMotionBtn();
+      if (!on && window.__taipeiHeroGl) window.__taipeiHeroGl.start();
     });
   }
   paintMotionBtn();

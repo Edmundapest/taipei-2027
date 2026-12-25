@@ -17,6 +17,7 @@
     } catch (e) {}
   })();
 </script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}.hero__gl{display:none}.hero__rain{display:block}</style></noscript>
 </head>
 <body>
 
@@ -25,6 +26,7 @@
 
 <!-- ───────────── HERO ───────────── -->
 <header class="hero" id="top">
+  <canvas class="hero__gl" id="heroGl" aria-hidden="true"></canvas>
   <div class="hero__rain" aria-hidden="true"></div>
   <span class="hero__lantern" style="--x:72%;--y:18%;--d:0s" aria-hidden="true"></span>
   <span class="hero__lantern" style="--x:88%;--y:42%;--d:1.6s" aria-hidden="true"></span>
@@ -827,6 +829,8 @@
 
 <button class="totop" id="totop" aria-label="Back to top" type="button">↑</button>
 
-<script src="app.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="app.js" defer></script>
+<script src="webgl.js" defer></script>
 </body>
 </html>
