@@ -121,5 +121,4 @@ Michelin Guide Taiwan 2026 (published July 2026): Taipei has **47 starred restau
 - **Vegetarian:** easy — Little Tree Food (Bib Gourmand, Da'an Rd), Mume has a strong vegetarian tasting menu, Molino de Urdániz has a veg menu; on night market stalls ask for 素食 (sùshí).
 - **Allergies:** peanut powder and peanut-based sauces are everywhere — say 我對花生過敏 (wǒ duì huāshēng guòmǐn); sesame oil is the default cooking oil in many places (對麻油過敏 for sesame-oil allergy). Seafood soups often use broth bases.
 - **Ordering:** pointing works; ask 這樣一份 (this one, one portion) and 內用 (eat in) / 外帶 (takeaway).
-- **Halal:** limited but exists — look for Malaysian/Indonesian restaurants around Taipei Main Station and清真 certification marks; Taipei's most reliable halal is in the Indonesian community around Zhongzheng.
 - **No tipping.** Restaurants with table service add 10%.

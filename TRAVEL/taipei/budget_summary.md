@@ -6,41 +6,40 @@ No tipping in Taiwan. Restaurants that add service charge put **10%** on the bil
 
 ---
 
-## 1. Itemised estimate for the two of you
+## 1. How the numbers add up (for two, 8 nights)
 
-| Category | Optimistic | Likely | Notes |
-|---|---|---|---|
-| **Accommodation**, 8 nights @ NT$3,500–6,500/night | 28,000 | 40,000 | Zhongshan mid-range double; Apr 3–4 holiday-weekend surcharge likely |
-| **Food & drink**, 9 days | 18,000 | 24,000 | ~NT$2,000/day/basic couple, ~NT$3,000/day if you're eating at DTF/restaurants daily; excludes the anniversary dinner |
-| **Anniversary dinner** (see below) | 5,900 (T+T ★ x2 +10%) | 10,300 (NOBUO ★★ x2 +10%) | Taïrroir ★★★ would be ~NT$19,500 |
-| **Transport** | 3,500 | 5,000 | Airport MRT 4 × NT$160 = 640; EasyCards 2 × NT$100 + top-ups ~1,400; Jiufen/day-trip fares ~700–900; Tamsui/Keelung/Beitou ~500; taxis ~1,000 |
-| **Attractions & experiences** | 5,000 | 9,500 | 101 observatory 2 × NT$800 = 1,600; NPM 2 × 350 = 700; Maokong gondola 2 × 360 = 720; Yehliu 2 × 120 = 240; Taipei Zoo 2 × 100 = 200; private hot-spring room 2,500–3,500 *or* cooking class 2 × 2,300 = 4,600 |
-| **eSIM / data** | 1,200 | 1,400 | ~US$17–22 per person for 10 days unlimited |
-| **Souvenirs & gifts** | 3,000 | 5,000 | Pineapple cakes (SunnyHills/Chia Te), tea, night-market ceramics |
-| **Buffer / emergency** | 6,000 | 10,000 | ~10% contingency |
-| **Total (couple)** | **~68,000** | **~95,000** | |
+The website has the same table with a tier switcher. Every line below is NT$ (TWD); RM is converted at **RM1 ≈ NT$7.90** (Wise, Dec 2026). **Buffer = 10% of the subtotal, rounded to NT$100.**
 
-**In ringgit (RM1 ≈ NT$7.90, Dec 2026):**
+| Line item | Value | Recommended | Comfort | Assumption (Recommended column) |
+|---|---|---|---|---|
+| Stay · 8 nights | 24,000 | 40,000 | 72,000 | 8 nights × NT$3,000 / 5,000 / 9,000 |
+| Food & drink · 9 days | 18,000 | 24,300 | 36,000 | 9 days × NT$2,000 / 2,700 / 4,000 for two |
+| Anniversary dinner | 5,896 | 10,296 | 19,536 | T+T ★ / NOBUO ★★ / Taïrroir ★★★, ×2 people + 10% service |
+| Attractions | 2,900 | 2,900 | 2,900 | 101 (2×800) + Palace Museum (2×350) + gondola (2×180) + Yehliu (2×120) |
+| Hot spring / class | 2,500 | 3,000 | 8,100 | day room / mid room / top room 3,500 + cooking class 4,600 (2×2,300) |
+| Transport | 3,884 | 4,284 | 6,084 | Airport MRT 640 + EasyCards 200 + top-ups 1,200–1,600 + day trips 1,044 + taxis 800 / 1,200 / 2,600 |
+| eSIM / data | 1,300 | 1,400 | 1,400 | 2 × ≈ US$20–22 for 10 days unlimited |
+| Souvenirs & gifts | 3,000 | 5,000 | 8,000 | Tea, pineapple cakes, gifts |
+| **Subtotal** | **61,480** | **91,180** | **154,020** | |
+| **Buffer +10%** | 6,100 | 9,100 | 15,400 | rounded to the nearest NT$100 |
+| **Total for two** | **NT$67,580** | **NT$100,280** | **NT$169,420** | |
+| **≈ In ringgit** | **RM 8,554** | **RM 12,694** | **RM 21,446** | RM1 = NT$7.90 |
 
-| Tier | NT$ | ≈ MYR |
-|---|---|---|
-| Value | 66,600 | **RM 8,430** |
-| Recommended | 105,200 | **RM 13,320** |
-| Comfort | 176,000 | **RM 22,280** |
+Day-trip fares inside Transport, itemised (for two): Yehliu day NT$716 (bus 1815 198 + Keelung bus 60 + TRA 80 + Pingxi pass 160 + bus 856 30 + bus 1062 188), Tamsui ferry 80 (2×40), Taipei–Keelung TRA return 248 (4×62) = **NT$1,044**.
 
-**Bottom line for two: roughly NT$70,000–100,000 (≈ RM8,900–12,700 / US$2,200–3,150),** with the middle of that range being a comfortable, well-fed trip with one two-star dinner. Add ~NT$10,000 (≈ RM1,270) if you choose the three-star dinner.
-
-**Per person per day (excluding hotel & big dinner):** ~NT$1,700–2,400 — Taipei is one of Asia's best-value food cities: night-market dinner NT$200–300 pp, MRT ride NT$20–65, temple entry free.
+**Bottom line for two:** roughly **RM 8,600–13,000** for the Value and Recommended tiers (≈ US$2,100–3,200), and about **RM 21,400** if you go Comfort (5★ hotel + three-star Taïrroir + hot spring + cooking class). Per person per day excluding hotel and the big dinner: ~NT$1,700–2,400.
 
 ---
 
 ## 2. Three tiers at a glance
 
-| Tier | Hotel (8 nights) | Food & experiences | Anniversary dinner | Whole trip, 2 people |
+| Tier | Hotel (8 nights) | Food (9 days) | Anniversary dinner | Total, 2 people |
 |---|---|---|---|---|
-| **Value** (3★ room, pricey night markets, T+T ★) | ~NT$24,000 | ~NT$18,000 | ~NT$5,900 | **~NT$55,000–65,000** (US$1,750–2,050) |
-| **Mid-range (recommended)** | ~NT$40,000 | ~NT$28,000 | ~NT$10,300 (NOBUO ★★) | **~NT$90,000–100,000** (US$2,850–3,150) |
-| **Comfort** (5★ or Beitou splurge, Taïrroir ★★★) | ~NT$70,000 | ~NT$40,000 | ~NT$19,500 | **~NT$150,000+** (US$4,700+) |
+| **Value** (3★ room, markets, T+T ★) | 24,000 | 18,000 | 5,896 | **NT$67,580 ≈ RM 8,554** |
+| **Recommended** (mid-range, NOBUO ★★) | 40,000 | 24,300 | 10,296 | **NT$100,280 ≈ RM 12,694** |
+| **Comfort** (5★, Taïrroir ★★★, hot spring + class) | 72,000 | 36,000 | 19,536 | **NT$169,420 ≈ RM 21,446** |
+
+Tier totals include transport, attractions, eSIM, gifts and a 10% buffer on top of the four columns shown.
 
 ---
 

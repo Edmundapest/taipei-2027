@@ -58,16 +58,6 @@ Source: Taiwan's Bureau of Consular Affairs (MOFA), page updated July 2026. **Ch
 - Bring: passport valid 6 months, return ticket, hotel address.
 - Exchange: **RM1 ≈ NT$7.90** (Dec 2026). Quick mental maths: divide NT$ by 8. ATMs take Malaysian Visa/Mastercard debit cards; 7-Eleven and FamilyMart ATMs are everywhere.
 
-### Halal food, prayer rooms & the pork problem
-Taiwanese night-market food is pork-heavy (braised pork rice, pork rib soup, most dumpling fillings) and lard is a common cooking fat. Plan around it:
-
-- **Certified halal beef noodles near Taipei Main:** Chang's Halal Beef Noodle Shop (延平南路21號, Yanping S Rd No. 21) and Lao Chang Muslim Beef Noodle (No. 23) — both certified by the Chinese Muslim Association.
-- **Other certified places in Taipei (24 total on the Tourism Administration list, updated Dec 2025):** Kunming Halal Restaurant (No. 26, Lane 81, Fuxing N Rd), Abu Du Middle East Restaurant (新生南路三段106號2樓之1, Da'an), Taj Indian Restaurant (市民大道四段48巷1號, Da'an), Custo Pizza (Zhongzheng), and others across the city.
-- **Night markets:** lean on seafood stalls, oyster omelettes, vegetable dishes, taro balls, mochi and shaved ice; ask about lard (豬油, zhūyóu) and pork (豬肉, zhūròu). Keelung Miaokou (seafood market) is the friendliest night market for this.
-- **Dim sum / Din Tai Fung:** not halal-certified and the kitchen handles pork — swap for a certified place on Day 6.
-- **Souvenirs:** pineapple cakes are not automatically halal — check the certification mark on the box.
-- **Prayer rooms:** Taipei Main Station (B1, Muslim Prayer Room); Taoyuan Airport Terminal 1 near Gate B3 and Terminal 2; Taipei World Trade Center Hall 1 (7F) and TICC (2F) near Taipei 101; Taipei Grand Mosque, No. 62, Sec. 2, Xinsheng S. Rd, Da'an (10 min walk from Daan Forest Park MRT).
-
 ---
 
 ## 4. Culture & etiquette

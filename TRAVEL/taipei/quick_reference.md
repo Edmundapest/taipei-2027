@@ -10,7 +10,6 @@
 - **Tipping:** none. 10% service charge at restaurants.
 - **Money:** RM1 ≈ NT$7.90 (Dec 2026) — divide NT$ by 8 for ringgit.
 - **Malaysian passport:** 30 days visa-free. Bring a return ticket and hotel address.
-- **Halal:** certified beef noodles at Chang's (延平南路21號) and Lao Chang (No. 23) near Taipei Main; Kunming Halal, Abu Du, Taj Indian in Da'an; night markets = seafood/veg/taro/mochi only. Prayer rooms: Taipei Main Station B1, Taoyuan T1/T2, TWTC Hall 1 7F, Taipei Grand Mosque (Da'an).
 - **Power:** 110 V, Type A/B. **Time zone:** UTC+8.
 
 ## Phone numbers

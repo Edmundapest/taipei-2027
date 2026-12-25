@@ -68,13 +68,18 @@ All sources accessed **25 December 2026** (research run date). Prices and openin
 - Currency reference rates (mid-2026, 1 USD ≈ 31.7 TWD; 1 EUR ≈ 35–37 TWD): Taipei Escape budget guide above.
 
 ## Malaysia-specific
-- Bureau of Consular Affairs (MOFA) — visa-exempt entry list (30-day visa-free for Malaysia among the 30-day group; 90-day list separately): https://www.boca.gov.tw/cp-220-4486-7785a-2.html and https://www.boca.gov.tw/dl-2281-b265fb7656074c0aadfcae156a91fcff.html
-- Tourism Administration — Muslim-friendly restaurants and accommodation list (certified: Chang's Halal Beef Noodle Shop, Lao Chang Muslim Beef Noodle, Kunming Halal Restaurant, Abu Du, Taj Indian, Custo Pizza; certification body 中國回教協會): https://www.tad.gov.tw/m1.aspx?sNo=0020118
-- Taipei Travel — Halal Travel Guide (Grand Mosque address; prayer rooms at Taipei Station, TWTC Hall 1, TICC): https://travel.taipei/en/must-visit/halal
-- *Halal Food in Taipei: 24 Certified Places by District* — StaySafar, updated 22 Dec 2026: https://www.staysafar.com/en/guides/halal-food-taipei
-- Tourism Administration — Muslim-friendly environment / prayer room & wudu facilities: https://eng.taiwan.net.tw/m1.aspx?sNo=0022187
-- KKday — *Mosques in Taiwan and Where to Find Prayer Rooms* (Taoyuan Airport T1 Gate B3, T2): https://www.kkday.com/en/blog/54957/asia-taiwan-mosques-and-where-to-find-prayer-rooms
-- Exchange rate: MYR/TWD ≈ 7.9 (Wise historical rates, Dec 2026): https://wise.com/us/currency-converter/myr-to-twd-rate/history
+- Bureau of Consular Affairs (MOFA) — Visa-Exempt Entry: https://www.boca.gov.tw/cp-220-4486-7785a-2.html
+- Bureau of Consular Affairs (MOFA) — visa-exempt country list (Malaysia is in the 30-day group): https://www.boca.gov.tw/dl-2281-b265fb7656074c0aadfcae156a91fcff.html
+- Exchange rate — Wise MYR/TWD history (RM1 ≈ NT$7.93 mid-market, 7-day average 7.91, Dec 2026; plan uses 7.90): https://wise.com/us/currency-converter/myr-to-twd-rate/history
+- Taiwan DGPA — 2027 official work calendar (Children's Day 4 Apr, Tomb Sweeping Day 5 Apr): https://www.dgpa.gov.tw/information?pid=13028&uid=353
+
+## Extra fares used in the budget
+- Tamsui ⇄ Bali ferry, NT$40 adult: http://www.shuf168.com.tw/price01.php and TDX listing https://www.opendata.vip/en/tdx/ferry/NewTaipei/ShuFeng102
+- Taiwan Railway Taipei → Keelung, local train NT$62, 38–45 min: https://timetables.tw/en/routes/1000/0900
+- Taipei Metro passes (one-day NT$150, 24-hour NT$180): https://m.metro.taipei/en/ticketinfo.asp
+- EasyCard / contactless on the metro (from 1 Jul 2026): https://yunelo.tw/en/guides/easycard-taipei-metro
+- Taiwan Table — beef noodles (Menqian Yin Wei, Liu Shandong): https://taiwantable.com/articles/best-beef-noodle-soup
+- Taipei Travel Geek — dumplings / Din Tai Fung Xinyi Road: https://www.taipeitravelgeek.com/best-xiaolongbao-and-dumplings-in-taipei
 
 ## Photos
 - All photographs are from **Wikimedia Commons**, CC-licensed or public domain; full attribution (author, licence, source link) is listed in the website footer and in `credits.json`.
