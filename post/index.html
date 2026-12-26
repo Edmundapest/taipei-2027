@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taipei Post · an ink island for 27.03 → 04.04.2027</title>
+<meta name="description" content="Taipei Post — a hand-inked tiny island where you walk around and deliver nine letters, one for each day of the Taipei trip (27 March – 4 April 2027).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2381BFBC'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23CFC8AE' stroke='%23373F42' stroke-width='4'/%3E%3Crect x='28' y='20' width='8' height='24' fill='%23C25959' stroke='%23373F42' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bowlby+One&family=Caveat:wght@500;700&family=Noto+Sans+TC:wght@900&text=%E5%8F%B0%E5%8C%97&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="post.css">
+</head>
+<body class="mode-title">
+
+<div class="world-wrap" aria-hidden="true"><canvas id="stage"></canvas></div>
+
+<nav class="lab" aria-label="Other builds">
+  <span class="lab__tag">Same trip</span>
+  <a href="../">three.js build</a>
+  <a href="../babylon/">Babylon.js build</a>
+  <span class="lab__now">Taipei Post</span>
+</nav>
+
+<!-- ───────────── TITLE ───────────── -->
+<section id="title" class="screen">
+  <h1 class="logo">
+    <span class="logo__cjk" lang="zh-Hant">台北</span>
+    <span class="logo__en">TAIPEI<br>POST</span>
+  </h1>
+  <p class="tagline">Nine days. One small island. Nine letters to deliver.</p>
+  <ul class="facts">
+    <li>27.03 → 04.04.2027</li>
+    <li>for two · from Malaysia</li>
+    <li>anniversary 2 April</li>
+  </ul>
+  <button id="begin" class="paper-btn" type="button">BEGIN</button>
+  <p class="credit">an ink-island build of the Taipei trip — after abeto’s <a href="https://messenger.abeto.co/" target="_blank" rel="noopener">Messenger</a></p>
+</section>
+
+<!-- ───────────── LOADING PAGE ───────────── -->
+<div id="loader" class="loaderpage" hidden>
+  <div class="spinner" aria-hidden="true">
+    <svg viewBox="-50 -50 100 100">
+      <path class="f f0" d="M 0 -30 A 30 30 0 0 1 26 -15" />
+      <path class="f f1" d="M 0 -30 A 30 30 0 0 1 30 0" />
+      <path class="f f2" d="M 0 -30 A 30 30 0 0 1 26 15" />
+      <path class="f f3" d="M 0 -30 A 30 30 0 0 1 15 26" />
+      <path class="f f4" d="M 0 -30 A 30 30 0 0 1 0 30" />
+      <path class="f f5" d="M 0 -30 A 30 30 0 0 1 -15 26" />
+      <path class="f f6" d="M 0 -30 A 30 30 0 0 1 -26 15" />
+      <path class="f f7" d="M 0 -30 A 30 30 0 0 1 -30 0" />
+    </svg>
+  </div>
+  <p class="loaderpage__note">stamping the letters…</p>
+</div>
+
+<!-- ───────────── INTRO DIALOGUE ───────────── -->
+<div id="intro" class="card card--dialog" hidden>
+  <span class="card__tab" style="--tab:#DE794E">MESSENGER</span>
+  <p class="hand hand--big" id="introText"></p>
+  <p class="card__foot"><span class="keyhint">SPACE / CLICK ▸</span></p>
+</div>
+
+<!-- ───────────── CHECKLIST ───────────── -->
+<aside id="listCard" class="card card--list" aria-label="Deliveries">
+  <button id="listToggle" class="list-head" type="button" aria-expanded="true">
+    <span class="list-title">DELIVERIES</span>
+    <span class="list-count" id="listCount">0/9</span>
+  </button>
+  <ol id="list" class="list"></ol>
+  <p class="list-note">click a row and the messenger walks there</p>
+</aside>
+
+<!-- ───────────── HUD ───────────── -->
+<p id="placeStamp" class="stamp" aria-live="polite"></p>
+<p id="hint" class="hint" hidden>← → walk · SHIFT run · E deliver · or click a delivery</p>
+
+<!-- ───────────── LETTER CARD ───────────── -->
+<div id="letter" class="card card--dialog card--letter" role="dialog" aria-modal="false" aria-labelledby="letterTitle" hidden>
+  <span class="card__tab" id="letterTab"></span>
+  <h2 class="letter-title" id="letterTitle"></h2>
+  <p class="hand hand--big" id="letterText"></p>
+  <p class="letter-meta" id="letterMeta"></p>
+  <p class="card__foot card__foot--split">
+    <a class="link" id="letterLink" href="../#d1">OPEN THE FULL DAY ↗</a>
+    <button id="seal" class="paper-btn paper-btn--small" type="button">SEAL IT</button>
+  </p>
+</div>
+
+<!-- ───────────── ENDING ───────────── -->
+<section id="ending" class="ending" hidden>
+  <div class="card card--end">
+    <h2 class="big">YOU MADE IT<span class="bang">!</span></h2>
+    <p class="hand hand--big">Nine letters delivered — 27 March → 4 April 2027.<br>Eight nights on one small island, and an anniversary on 2 April.<br>Roughly <b>RM 8,600 – 12,700</b> for two, depending on how you eat.</p>
+    <p class="card__foot card__foot--split">
+      <button id="again" class="paper-btn paper-btn--small" type="button">START AGAIN</button>
+      <a class="link" href="../">READ THE FULL PLAN ↗</a>
+    </p>
+  </div>
+</section>
+
+<!-- ───────────── PLAIN TEXT LETTERS ───────────── -->
+<details id="plain" class="plain">
+  <summary>READ WITHOUT WALKING ▾</summary>
+  <div class="plain__body" id="plainBody"></div>
+</details>
+
+<button id="audio" class="paper-sq" type="button" aria-pressed="true" title="Sound on / off">♪</button>
+
+<noscript>
+  <p style="position:fixed;inset:auto 0 0 0;background:#F8F8F8;padding:1rem;font-family:sans-serif;z-index:99">
+    Taipei Post needs JavaScript for the island walk. You can read the whole plan at <a href="../">the main trip site</a>.
+  </p>
+</noscript>
+
+<script src="post.js" defer></script>
+</body>
+</html>

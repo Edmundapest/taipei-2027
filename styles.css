@@ -794,26 +794,7 @@ html.no-motion .hero__rain { display: none; }
 .lab-badge.is-ok { border-color: rgba(143, 201, 170, .6); color: var(--leaf); }
 .lab-badge.is-warn { border-color: rgba(255, 160, 126, .6); color: var(--lantern-ink); }
 
-.pc-hud {
-  position: fixed; left: .8rem; bottom: .8rem; z-index: 46;
-  padding: .4rem .7rem; border-radius: 10px;
-  background: rgba(5, 11, 9, .86); border: 1px solid var(--rule-strong);
-  color: var(--ink-soft); font-size: .74rem; line-height: 1.35;
-  font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none;
-}
-.pc-hud b { color: var(--sulfur); }
-
-.spline-form { display: grid; gap: .45rem; margin-top: .9rem; }
-.spline-form label { font-size: .82rem; color: var(--ink-soft); }
-.spline-form input {
-  width: 100%; padding: .5rem .65rem; font: inherit; font-size: .88rem;
-  background: rgba(255, 255, 255, .07); color: var(--ink);
-  border: 1px solid var(--rule-strong); border-radius: 8px;
-}
-.spline-form .btn { justify-self: start; padding: .5rem .9rem; font-size: .85rem; cursor: pointer; border: 0; }
-.spline-form .btn--ghost { border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); }
 
 @media (max-width: 860px) {
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
-  .pc-hud { display: none; }
 }
