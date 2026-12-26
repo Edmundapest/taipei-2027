@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAIPEI INC. · 27.03 → 04.04.2027</title>
+<meta name="description" content="TAIPEI INC. — a frozen-in-fog, scroll-driven dossier for a nine-day Taipei trip (27 March – 4 April 2027): the nine days, the 2 April anniversary, and a snow-particle statue.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23A0A5B1'/%3E%3Cpath d='M32 10 L40 26 H36 V42 H28 V26 H24 Z' fill='%23ffffff'/%3E%3Crect x='28' y='42' width='8' height='10' fill='%230B111A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fog.css">
+</head>
+<body class="is-loading">
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- drifting background data text -->
+<div class="bgtext" aria-hidden="true">
+  <span>27.03 — 04.04 · TAIPEI · 09 DAYS · 08 NIGHTS · FOR TWO</span>
+  <span>N 25°02′ · E 121°33′ · TEMP 22°C · RAIN 50% · RM 12,694</span>
+  <span>ANNIVERSARY 02.04 · OBSERVATORY 800 · HOT SPRING 2,500 · DINNER 10,296</span>
+  <span>ARRIVE 14:10 · DEPART 15:10 · T-91 DAYS</span>
+</div>
+
+<!-- intro / loading screen -->
+<div id="load" class="load">
+  <div class="load__mark" id="loadMark"><i></i></div>
+  <p class="load__meta"><b id="loadPct">00</b>% <span id="loadNote">// loading ice</span></p>
+</div>
+
+<!-- top hud -->
+<header class="hud hud--top">
+  <button class="logo ui-reveal" id="logo" type="button" aria-label="TAIPEI Inc. — back to the top">TAIPEI<span>Inc.</span></button>
+  <div class="manifesto ui-reveal" id="manifesto">
+    <p class="slash">////// Manifesto</p>
+    <p>Nine days in Taipei for two. Land 14:10 on 27 March, fly home 15:10 on 4 April. Walk far, eat early, keep the second of April empty — and book the anniversary dinner in the first week of March.</p>
+  </div>
+</header>
+
+<!-- section 1 corner meta -->
+<div class="s1-meta ui-reveal" id="s1Meta">
+  <p>© 2027 TAIPEI INC. — TRIP DOSSIER</p>
+  <p id="tminus">T-000 DAYS</p>
+</div>
+
+<!-- section 2: block labels + leader lines -->
+<svg class="lines" id="lines" aria-hidden="true"></svg>
+<div class="blk" id="blk0" data-key="nine-days" role="button" tabindex="0" aria-label="Open dossier: the nine days">
+  <p class="blk__k"><span class="scr">PORTFOLIO_CO_01</span></p>
+  <p class="blk__v"><span class="scr">NINE DAYS</span></p>
+  <p class="blk__m"><span class="scr">09 DAYS · 08 NIGHTS</span></p>
+  <p class="blk__m"><span class="scr">TEMP 22°C · RAIN 50%</span></p>
+  <p class="blk__cta"><span class="scr">[ CLICK TO OPEN ]</span></p>
+</div>
+<div class="blk blk--right" id="blk1" data-key="anniversary" role="button" tabindex="0" aria-label="Open dossier: the anniversary">
+  <p class="blk__k"><span class="scr">PORTFOLIO_CO_02</span></p>
+  <p class="blk__v"><span class="scr">THE ANNIVERSARY</span></p>
+  <p class="blk__m"><span class="scr">02.04.2027 · FRIDAY</span></p>
+  <p class="blk__m"><span class="scr">DINNER ★★ → ★★★</span></p>
+  <p class="blk__cta"><span class="scr">[ CLICK TO OPEN ]</span></p>
+</div>
+
+<!-- section 3: particle statue UI -->
+<div class="s3-ui" id="s3Ui">
+  <p class="slash s3-title">////// Snow statue</p>
+  <div class="sel" role="group" aria-label="Particle shape">
+    <button class="arrow" id="prevShape" type="button" aria-label="Previous shape">‹</button>
+    <div class="frames">
+      <span class="fr" data-shape="0"><i>[</i><b>台北</b><i>]</i></span>
+      <span class="fr" data-shape="1"><i>[</i><b>101</b><i>]</i></span>
+      <span class="fr" data-shape="2"><i>[</i><b>♥</b><i>]</i></span>
+    </div>
+    <button class="arrow" id="nextShape" type="button" aria-label="Next shape">›</button>
+  </div>
+  <p class="s3-read" id="s3Read">SHAPE_01 // 台北 · MOVE THE CURSOR TO STIR</p>
+  <p class="s3-read s3-read--dim">COST_ESTIMATE // FOR TWO — VALUE RM 8,554 · RECOMMENDED RM 12,694 · COMFORT RM 21,446</p>
+</div>
+
+<!-- bottom hud -->
+<footer class="hud hud--bottom">
+  <button class="sound ui-reveal" id="sound" type="button" aria-pressed="false">Sound: Off</button>
+  <a class="sound ui-reveal" href="../" style="text-decoration:none">[ FULL PLAN ↗ ]</a>
+  <div class="scrollhint ui-reveal" id="scrollHint">↓ Scroll / drag · ↑ ↓ keys</div>
+  <div class="prog ui-reveal" aria-hidden="true">
+    <span class="prog__bar"><i id="progFill"></i></span>
+    <span class="prog__n" id="progN">01</span>
+  </div>
+</footer>
+
+<!-- dossier overlay -->
+<section class="dossier" id="dossier" hidden aria-label="Dossier">
+  <header class="dossier__bar">
+    <span class="logo logo--static">TAIPEI<span>Inc.</span></span>
+    <button class="close" id="closeDossier" type="button">[ CLOSE ]</button>
+  </header>
+  <div class="dossier__scroll" id="dossierBody" tabindex="-1"></div>
+</section>
+
+<noscript>
+  <p style="position:fixed;inset:auto 0 0 0;z-index:99;background:#0B111A;color:#fff;padding:1rem;font-family:monospace">
+    TAIPEI INC. needs JavaScript. The full trip plan lives at <a href="../" style="color:#BFD9F2">the main site</a>.
+  </p>
+</noscript>
+
+<script src="fog.js" defer></script>
+</body>
+</html>
